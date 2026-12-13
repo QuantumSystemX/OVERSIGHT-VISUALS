@@ -6,6 +6,7 @@ import dev.oversight.visuals.module.Module;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
@@ -34,7 +35,8 @@ public final class AnimationFeatureController {
         boolean deathAnimation = enabled("death_animation");
         boolean deathEffects = enabled("death_effects");
         boolean playerAnimations = enabled("player_animations");
-        if (!deathAnimation && !deathEffects && !playerAnimations) {
+        boolean shahedEffect = enabled("shahed_death_effect");
+        if (!deathAnimation && !deathEffects && !playerAnimations && !shahedEffect) {
             DEATHS.clear();
             LAST_HEALTH.clear();
             return;
@@ -46,9 +48,9 @@ public final class AnimationFeatureController {
             float health = target.getHealth();
             Float previous = LAST_HEALTH.put(id, health);
 
-            if ((deathAnimation || deathEffects) && previous != null
+            if ((deathAnimation || deathEffects || shahedEffect) && previous != null
                     && previous > 0.0f && health <= 0.0f) {
-                DEATHS.put(id, new DeathSequence(target.getX(), target.getY(), target.getZ()));
+                DEATHS.put(id, new DeathSequence(target.getX(), target.getY(), target.getZ(), shahedEffect));
                 if (deathEffects) burst(client, target.getX(), target.getY() + 0.9, target.getZ());
             }
 
@@ -66,7 +68,7 @@ public final class AnimationFeatureController {
             Map.Entry<UUID, DeathSequence> entry = iterator.next();
             DeathSequence sequence = entry.getValue();
             sequence.age++;
-            if (sequence.age > 35) {
+            if (sequence.age > (sequence.shahed ? 48 : 35)) {
                 iterator.remove();
                 continue;
             }
@@ -82,6 +84,8 @@ public final class AnimationFeatureController {
                             0.0, 0.025, 0.0);
                 }
             }
+            if (sequence.shahed && sequence.age <= 32) renderShahedApproach(client, sequence);
+            if (sequence.shahed && sequence.age == 33) impactBurst(client, sequence.x, sequence.y + 0.85, sequence.z);
             if (deathEffects && sequence.age % 3 == 0) {
                 int count = ClientSettings.animationIntensity() * 2;
                 for (int i = 0; i < count; i++) {
@@ -95,6 +99,46 @@ public final class AnimationFeatureController {
                 }
             }
         }
+    }
+
+
+    // Stylized client-side delta-wing drone made from dark smoke particles only.
+    private static void renderShahedApproach(Minecraft client, DeathSequence sequence) {
+        double progress = sequence.age / 33.0;
+        Vec3 start = new Vec3(sequence.x + 7.5, sequence.y + 5.0, sequence.z + 7.5);
+        Vec3 end = new Vec3(sequence.x, sequence.y + 0.9, sequence.z);
+        Vec3 center = start.lerp(end, progress);
+        Vec3 direction = end.subtract(start).normalize();
+        Vec3 side = new Vec3(-direction.z, 0.0, direction.x).normalize();
+        double wing = 0.75 * ClientSettings.animationIntensity() / 3.0;
+        for (int i = 0; i < 5; i++) {
+            Vec3 point = center.subtract(direction.scale((i - 2) * 0.16));
+            client.level.addParticle(ParticleTypes.LARGE_SMOKE, point.x, point.y, point.z, 0.0, 0.005, 0.0);
+        }
+        for (int i = -4; i <= 4; i++) {
+            Vec3 point = center.subtract(direction.scale(0.12 + Math.abs(i) * 0.12)).add(side.scale(i * wing / 4.0));
+            client.level.addParticle(ParticleTypes.LARGE_SMOKE, point.x, point.y, point.z, 0.0, 0.002, 0.0);
+        }
+        Vec3 tail = center.subtract(direction.scale(0.58)).add(0.0, 0.05, 0.0);
+        client.level.addParticle(ParticleTypes.SMOKE, tail.x, tail.y, tail.z,
+                -direction.x * 0.025, -direction.y * 0.025, -direction.z * 0.025);
+        if (sequence.age % 2 == 0) {
+            client.level.addParticle(ParticleTypes.LARGE_SMOKE,
+                    center.x - direction.x * 0.8, center.y - direction.y * 0.8, center.z - direction.z * 0.8,
+                    -direction.x * 0.04, -direction.y * 0.04, -direction.z * 0.04);
+        }
+    }
+
+    private static void impactBurst(Minecraft client, double x, double y, double z) {
+        int count = 10 + ClientSettings.animationIntensity() * 6;
+        for (int i = 0; i < count; i++) {
+            double angle = Math.PI * 2.0 * i / count;
+            double speed = 0.035 + ClientSettings.animationSpeed() * 0.012;
+            client.level.addParticle(ParticleTypes.LARGE_SMOKE, x, y, z,
+                    Math.cos(angle) * speed, 0.025 + speed, Math.sin(angle) * speed);
+        }
+        client.level.addParticle(ParticleTypes.EXPLOSION, x, y, z, 0.0, 0.0, 0.0);
+        client.level.addParticle(ParticleTypes.POOF, x, y, z, 0.0, 0.08, 0.0);
     }
 
     private static void burst(Minecraft client, double x, double y, double z) {
@@ -115,7 +159,8 @@ public final class AnimationFeatureController {
 
     private static final class DeathSequence {
         private final double x, y, z;
+        private final boolean shahed;
         private int age;
-        private DeathSequence(double x, double y, double z) { this.x=x; this.y=y; this.z=z; }
+        private DeathSequence(double x, double y, double z, boolean shahed) { this.x=x; this.y=y; this.z=z; this.shahed=shahed; }
     }
 }
