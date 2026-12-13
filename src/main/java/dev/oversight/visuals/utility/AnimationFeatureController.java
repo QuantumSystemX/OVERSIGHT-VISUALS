@@ -1,13 +1,17 @@
 package dev.oversight.visuals.utility;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.oversight.visuals.ClientSettings;
 import dev.oversight.visuals.OversightVisualsClient;
 import dev.oversight.visuals.module.Module;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -23,6 +27,7 @@ public final class AnimationFeatureController {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(AnimationFeatureController::tick);
+        WorldRenderEvents.AFTER_ENTITIES.register(AnimationFeatureController::renderDrones);
     }
 
     private static void tick(Minecraft client) {
@@ -84,7 +89,7 @@ public final class AnimationFeatureController {
                             0.0, 0.025, 0.0);
                 }
             }
-            if (sequence.shahed && sequence.age <= 32) renderShahedApproach(client, sequence);
+            if (sequence.shahed && sequence.age <= 32) emitDroneExhaust(client, sequence);
             if (sequence.shahed && sequence.age == 33) impactBurst(client, sequence.x, sequence.y + 0.85, sequence.z);
             if (deathEffects && sequence.age % 3 == 0) {
                 int count = ClientSettings.animationIntensity() * 2;
@@ -101,32 +106,103 @@ public final class AnimationFeatureController {
         }
     }
 
-
-    // Stylized client-side delta-wing drone made from dark smoke particles only.
-    private static void renderShahedApproach(Minecraft client, DeathSequence sequence) {
-        double progress = sequence.age / 33.0;
-        Vec3 start = new Vec3(sequence.x + 7.5, sequence.y + 5.0, sequence.z + 7.5);
+    private static Vec3 dronePosition(DeathSequence sequence) {
+        double progress = Math.min(1.0, sequence.age / 33.0);
+        Vec3 start = new Vec3(sequence.x + 8.0, sequence.y + 5.5, sequence.z + 8.0);
         Vec3 end = new Vec3(sequence.x, sequence.y + 0.9, sequence.z);
-        Vec3 center = start.lerp(end, progress);
-        Vec3 direction = end.subtract(start).normalize();
-        Vec3 side = new Vec3(-direction.z, 0.0, direction.x).normalize();
-        double wing = 0.75 * ClientSettings.animationIntensity() / 3.0;
-        for (int i = 0; i < 5; i++) {
-            Vec3 point = center.subtract(direction.scale((i - 2) * 0.16));
-            client.level.addParticle(ParticleTypes.LARGE_SMOKE, point.x, point.y, point.z, 0.0, 0.005, 0.0);
-        }
-        for (int i = -4; i <= 4; i++) {
-            Vec3 point = center.subtract(direction.scale(0.12 + Math.abs(i) * 0.12)).add(side.scale(i * wing / 4.0));
-            client.level.addParticle(ParticleTypes.LARGE_SMOKE, point.x, point.y, point.z, 0.0, 0.002, 0.0);
-        }
-        Vec3 tail = center.subtract(direction.scale(0.58)).add(0.0, 0.05, 0.0);
-        client.level.addParticle(ParticleTypes.SMOKE, tail.x, tail.y, tail.z,
-                -direction.x * 0.025, -direction.y * 0.025, -direction.z * 0.025);
+        return start.lerp(end, progress);
+    }
+
+    private static Vec3 droneForward(DeathSequence sequence) {
+        Vec3 end = new Vec3(sequence.x, sequence.y + 0.9, sequence.z);
+        return end.subtract(new Vec3(sequence.x + 8.0, sequence.y + 5.5, sequence.z + 8.0)).normalize();
+    }
+
+    private static void emitDroneExhaust(Minecraft client, DeathSequence sequence) {
+        Vec3 center = dronePosition(sequence);
+        Vec3 forward = droneForward(sequence);
+        Vec3 exhaust = center.subtract(forward.scale(1.0));
         if (sequence.age % 2 == 0) {
-            client.level.addParticle(ParticleTypes.LARGE_SMOKE,
-                    center.x - direction.x * 0.8, center.y - direction.y * 0.8, center.z - direction.z * 0.8,
-                    -direction.x * 0.04, -direction.y * 0.04, -direction.z * 0.04);
+            client.level.addParticle(ParticleTypes.LARGE_SMOKE, exhaust.x, exhaust.y, exhaust.z,
+                    -forward.x * 0.025, -forward.y * 0.025, -forward.z * 0.025);
+            client.level.addParticle(ParticleTypes.SMOKE,
+                    exhaust.x - forward.x * 0.35, exhaust.y - forward.y * 0.35, exhaust.z - forward.z * 0.35,
+                    -forward.x * 0.04, -forward.y * 0.04, -forward.z * 0.04);
         }
+    }
+
+    // Render a recognizable, dark delta-wing Shahed-136-style airframe as client-only 3D geometry.
+    private static void renderDrones(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.level == null || client.player == null) return;
+        boolean any = DEATHS.values().stream().anyMatch(s -> s.shahed && s.age <= 32);
+        if (!any) return;
+
+        Vec3 camera = client.gameRenderer.getMainCamera().position();
+        PoseStack matrices = context.matrices();
+        matrices.pushPose();
+        matrices.translate(-camera.x, -camera.y, -camera.z);
+        context.commandQueue().submitCustomGeometry(matrices, RenderTypes.lines(), (pose, consumer) -> {
+            for (DeathSequence sequence : DEATHS.values()) {
+                if (!sequence.shahed || sequence.age > 32) continue;
+                drawShahed136(pose, consumer, dronePosition(sequence), droneForward(sequence));
+            }
+        });
+        matrices.popPose();
+    }
+
+    private static void drawShahed136(PoseStack.Pose pose, VertexConsumer out, Vec3 center, Vec3 forward) {
+        Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
+        Vec3 side = forward.cross(worldUp);
+        if (side.lengthSqr() < 1.0E-5) side = new Vec3(1.0, 0.0, 0.0);
+        side = side.normalize();
+        Vec3 up = side.cross(forward).normalize();
+
+        // Local model coordinates: forward, lateral span, and vertical height.
+        Vec3 nose = modelPoint(center, forward, side, up, 1.05, 0.0, 0.0);
+        Vec3 rootFront = modelPoint(center, forward, side, up, 0.38, 0.0, 0.025);
+        Vec3 tail = modelPoint(center, forward, side, up, -0.95, 0.0, 0.0);
+        Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.015);
+        Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.015);
+        Vec3 leftRear = modelPoint(center, forward, side, up, -0.82, -0.58, 0.015);
+        Vec3 rightRear = modelPoint(center, forward, side, up, -0.82, 0.58, 0.015);
+
+        // Outer delta-wing outline and tapered fuselage.
+        droneLine(pose, out, nose, leftTip, 46, 46, 51);
+        droneLine(pose, out, nose, rightTip, 46, 46, 51);
+        droneLine(pose, out, leftTip, leftRear, 35, 35, 40);
+        droneLine(pose, out, rightTip, rightRear, 35, 35, 40);
+        droneLine(pose, out, leftRear, tail, 46, 46, 51);
+        droneLine(pose, out, rightRear, tail, 46, 46, 51);
+        droneLine(pose, out, nose, tail, 24, 24, 28);
+
+        // Wing spars, engine housing, rear propeller and small vertical stabilizer.
+        Vec3 leftRoot = modelPoint(center, forward, side, up, 0.28, -0.38, 0.035);
+        Vec3 rightRoot = modelPoint(center, forward, side, up, 0.28, 0.38, 0.035);
+        droneLine(pose, out, leftRoot, leftRear, 25, 25, 29);
+        droneLine(pose, out, rightRoot, rightRear, 25, 25, 29);
+        Vec3 engineTop = modelPoint(center, forward, side, up, -0.48, 0.0, 0.16);
+        Vec3 engineBase = modelPoint(center, forward, side, up, -0.82, 0.0, -0.10);
+        droneLine(pose, out, engineTop, engineBase, 65, 65, 70);
+        Vec3 finTip = modelPoint(center, forward, side, up, -0.72, 0.0, 0.36);
+        droneLine(pose, out, engineTop, finTip, 58, 58, 64);
+        droneLine(pose, out, finTip, tail, 58, 58, 64);
+        Vec3 propLeft = modelPoint(center, forward, side, up, -1.02, -0.22, 0.0);
+        Vec3 propRight = modelPoint(center, forward, side, up, -1.02, 0.22, 0.0);
+        droneLine(pose, out, propLeft, propRight, 75, 75, 80);
+    }
+
+    private static Vec3 modelPoint(Vec3 center, Vec3 forward, Vec3 side, Vec3 up,
+                                   double longitudinal, double lateral, double vertical) {
+        return center.add(forward.scale(longitudinal)).add(side.scale(lateral)).add(up.scale(vertical));
+    }
+
+    private static void droneLine(PoseStack.Pose pose, VertexConsumer out, Vec3 a, Vec3 b,
+                                  int red, int green, int blue) {
+        out.addVertex(pose.pose(), (float) a.x, (float) a.y, (float) a.z)
+                .setColor(red, green, blue, 255).setNormal(0.0f, 1.0f, 0.0f).setLineWidth(2.0f);
+        out.addVertex(pose.pose(), (float) b.x, (float) b.y, (float) b.z)
+                .setColor(red, green, blue, 255).setNormal(0.0f, 1.0f, 0.0f).setLineWidth(2.0f);
     }
 
     private static void impactBurst(Minecraft client, double x, double y, double z) {
@@ -161,6 +237,8 @@ public final class AnimationFeatureController {
         private final double x, y, z;
         private final boolean shahed;
         private int age;
-        private DeathSequence(double x, double y, double z, boolean shahed) { this.x=x; this.y=y; this.z=z; this.shahed=shahed; }
+        private DeathSequence(double x, double y, double z, boolean shahed) {
+            this.x = x; this.y = y; this.z = z; this.shahed = shahed;
+        }
     }
 }
