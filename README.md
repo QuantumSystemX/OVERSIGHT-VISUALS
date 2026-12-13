@@ -4,7 +4,7 @@ A modular Minecraft Fabric client focused on visual customization.
 
 ## Current status
 
-**Prototype — Minecraft 1.21.11. Version 0.1.32.**
+**Prototype — Minecraft 1.21.11. Version 0.1.33.**
 
 Implemented:
 - Fabric client initializer and module registry
@@ -13,15 +13,16 @@ Implemented:
 - HUD modules: Watermark, FPS Counter, Coordinates, Armor HUD and Direction HUD
 - Separate vertical positions for Coordinates and Direction HUD
 - **Santa Hat** cosmetic module with a native 3D hat model
-- **OVERSIGHT Cape** cosmetic: purple cape with a pink pixel-art logo; the cape now extends behind the player without a 180-degree local yaw, and the pink OVERSIGHT inscription is horizontally mirrored; cape geometry and motion are unchanged
+- **OVERSIGHT Cape** cosmetic: purple cape with a pink pixel-art logo; the cape now extends behind the player without a 180-degree local yaw, and the pink OVERSIGHT inscription is horizontally mirrored; cape geometry and motion follow Minecraft 1.21.11's vanilla cape model
 - English and Russian translations
 - HUD rendering registered through Fabric's HUD element API
 
 HUD modules and cosmetics are disabled by default and can be toggled in the menu.
 
-## Version 0.1.32
+## Version 0.1.33
 
-- Version-only update; retains the mirrored OVERSIGHT inscription fix from 0.1.31.
+- Restored the vanilla cape attachment transform so the cape hangs behind the player's body instead of rotating into it.
+- Kept the horizontally mirrored OVERSIGHT inscription.
 
 ## Build and testing
 
@@ -36,7 +37,7 @@ A successful Gradle build confirms compilation and packaging. It does not by its
 
 1. Install Fabric Loader for Minecraft 1.21.11.
 2. Install the matching Fabric API version.
-3. Put `oversight-visuals-0.1.32.jar` into the Minecraft `mods` folder.
+3. Put `oversight-visuals-0.1.33.jar` into the Minecraft `mods` folder.
 4. Launch the Fabric profile.
 5. Press **Right Shift** to open or close the menu.
 
