@@ -53,7 +53,7 @@ public final class HudFeatureRenderer {
             int color = rainbow ? rainbowColor() : 0xFFE6B7FF;
 
             if (dot) {
-                graphics.fill(centerX - 1, centerY - 1, centerX + 2, centerY + 2, color);
+                renderDotCrosshair(graphics, centerX, centerY);
             } else {
                 graphics.fill(centerX - 1, centerY - 5, centerX + 1, centerY - 2, color);
                 graphics.fill(centerX - 1, centerY + 2, centerX + 1, centerY + 5, color);
@@ -62,6 +62,45 @@ public final class HudFeatureRenderer {
                 graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFF6D3DAA);
             }
         });
+    }
+
+    private static void renderDotCrosshair(GuiGraphics graphics, int centerX, int centerY) {
+        int radius=ClientSettings.dotCrosshairRadius();
+        boolean gradient=ClientSettings.dotCrosshairGradient();
+        boolean rainbowPulse=ClientSettings.dotCrosshairRainbowPulse();
+        int base=ClientSettings.dotCrosshairColor();
+        int size=7;
+        long now=System.currentTimeMillis();
+        float hue=(now%6000L)/6000.0F;
+        float pulse=0.62F+0.38F*(float)((Math.sin(now/260.0)+1.0)*0.5);
+        for(int row=0;row<size;row++) {
+            int inset=switch(radius) {
+                case 1 -> (row==0||row==size-1)?2:0;
+                case 2 -> (row==0||row==size-1)?3:(row==1||row==size-2)?1:0;
+                case 3 -> (row==0||row==size-1)?3:(row==1||row==size-2)?2:(row==2||row==size-3)?1:0;
+                default -> 0;
+            };
+            int left=centerX-size/2+inset;
+            int right=centerX+size/2+1-inset;
+            int color;
+            if(rainbowPulse) {
+                int rgb=Color.HSBtoRGB((hue+row*0.035F)%1.0F,0.82F,Math.max(0.35F,pulse));
+                color=0xFF000000|(rgb&0x00FFFFFF);
+            } else if(gradient) {
+                int top=blend(base,0xFFFFFFFF,0.48F);
+                int bottom=blend(base,0xFF7B45C8,0.35F);
+                color=blend(top,bottom,row/(float)(size-1));
+            } else color=base;
+            graphics.fill(left,centerY-size/2+row,right,centerY-size/2+row+1,color);
+        }
+    }
+
+    private static int blend(int first,int second,float amount) {
+        float t=Math.max(0.0F,Math.min(1.0F,amount));
+        int r=(int)(((first>>16)&255)*(1-t)+((second>>16)&255)*t);
+        int g=(int)(((first>>8)&255)*(1-t)+((second>>8)&255)*t);
+        int b=(int)((first&255)*(1-t)+(second&255)*t);
+        return 0xFF000000|(r<<16)|(g<<8)|b;
     }
 
     private static void render(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
