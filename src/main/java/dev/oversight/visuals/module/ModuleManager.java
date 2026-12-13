@@ -1,7 +1,5 @@
 package dev.oversight.visuals.module;
 
-import net.minecraft.client.Minecraft;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -41,26 +39,7 @@ public final class ModuleManager {
         register(new Module("armor_hud", "Armor HUD", "Displays equipped armor and remaining durability.", Category.HUD) { });
         register(new Module("direction_hud", "Direction HUD", "Displays the cardinal direction you are facing.", Category.HUD) { });
         register(new Module("keystrokes", "Keystrokes", "Shows movement, jump and sprint key states.", Category.HUD) { });
-        register(new Module("fullbright", "Full Bright", "Sets client gamma to maximum while enabled.", Category.RENDER) {
-            private double previousGamma;
-            private boolean captured;
-
-            @Override
-            protected void onEnable() {
-                Minecraft client = Minecraft.getInstance();
-                previousGamma = client.options.gamma().get();
-                captured = true;
-                client.options.gamma().set(100.0);
-            }
-
-            @Override
-            protected void onDisable() {
-                if (captured) {
-                    Minecraft.getInstance().options.gamma().set(previousGamma);
-                    captured = false;
-                }
-            }
-        });
+        register(new Module("fullbright", "Full Bright", "Forces the client lightmap to full brightness while enabled.", Category.RENDER) { });
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
         register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
     }
