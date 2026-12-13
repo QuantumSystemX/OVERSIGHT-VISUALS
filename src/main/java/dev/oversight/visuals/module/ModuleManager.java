@@ -1,7 +1,7 @@
 package dev.oversight.visuals.module;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleStatus;
+import net.minecraft.client.ParticleStatus;
 
 import java.util.Collection;
 import java.util.Collections;
