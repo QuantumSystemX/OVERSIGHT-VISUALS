@@ -12,10 +12,10 @@ public final class ClientSettings {
     private static final Properties VALUES = new Properties();
     private static final Path FILE = Minecraft.getInstance().gameDirectory.toPath()
             .resolve("config").resolve("oversight_visuals.properties");
-    private static final int[] PANEL_COLORS = {0xF0141420,0xF01B2030,0xF022182C,0xF01B2928,0xF02A2020};
+    private static final int[] PANEL_COLORS = {0x00141420,0x001B2030,0x0022182C,0x001B2928,0x002A2020};
     private static final int[] WATERMARK_COLORS = {0xFFB477FF,0xFF55D6FF,0xFFFF72B6,0xFF7CFF9B,0xFFFFC45C,0xFFFFFFFF};
     private static String language="en";
-    private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelAccent=0xFF9B5CFF, panelX=-1, panelY=-1;
+    private static int panelColor=0x00141420, watermarkColor=0xFFB477FF, panelAccent=0xFF9B5CFF, panelX=-1, panelY=-1;
     private static int panelAlpha=88, panelStyle=0, panelRadius=10;
     private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
     private static float interfaceScale=1.0f;
@@ -32,7 +32,7 @@ public final class ClientSettings {
             VALUES.load(in);
             language=VALUES.getProperty("language","en");
             if(!language.equals("ru")&&!language.equals("en"))language="en";
-            panelColor=parseColor(VALUES.getProperty("panelColor"),panelColor);
+            panelColor=parseColor(VALUES.getProperty("panelColor"),panelColor)&0x00FFFFFF;
             panelAccent=parseColor(VALUES.getProperty("panelAccent"),panelAccent);
             panelAlpha=clampAlpha(parseInt(VALUES.getProperty("panelAlpha"),88));
             panelStyle=clampMode(parseInt(VALUES.getProperty("panelStyle"),0));
