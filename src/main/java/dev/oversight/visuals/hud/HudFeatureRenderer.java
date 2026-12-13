@@ -85,7 +85,7 @@ public final class HudFeatureRenderer {
         if (enabled("ping_display") && client.getConnection() != null) {
             var playerInfo = client.getConnection().getPlayerInfo(client.player.getUUID());
             if (playerInfo != null) {
-                graphics.drawString(client.font, "Ping: " + playerInfo.getLatency() + " ms",
+                graphics.drawString(client.font, (ClientSettings.russian() ? "Пинг: " : "Ping: ") + playerInfo.getLatency() + (ClientSettings.russian() ? " мс" : " ms"),
                         8, y, ACCENT, true);
                 y += client.font.lineHeight + 3;
             }
@@ -94,7 +94,7 @@ public final class HudFeatureRenderer {
         if (enabled("coordinates")) {
             String position = String.format(
                     Locale.ROOT,
-                    "XYZ: %d %d %d",
+                    (ClientSettings.russian() ? "XYZ: %d %d %d" : "XYZ: %d %d %d"),
                     client.player.getBlockX(),
                     client.player.getBlockY(),
                     client.player.getBlockZ()
@@ -108,25 +108,25 @@ public final class HudFeatureRenderer {
                     .unwrapKey()
                     .map(key -> key.identifier().toString())
                     .orElse("unknown");
-            graphics.drawString(client.font, "Biome: " + biome, 8, y, MUTED, true);
+            graphics.drawString(client.font, (ClientSettings.russian() ? "Биом: " : "Biome: ") + (biome.equals("unknown") && ClientSettings.russian() ? "неизвестно" : biome), 8, y, MUTED, true);
             y += client.font.lineHeight + 3;
         }
 
         if (enabled("local_clock")) {
-            graphics.drawString(client.font, "Time: " + LocalTime.now().format(CLOCK_FORMAT),
+            graphics.drawString(client.font, (ClientSettings.russian() ? "Время: " : "Time: ") + LocalTime.now().format(CLOCK_FORMAT),
                     8, y, MUTED, true);
             y += client.font.lineHeight + 3;
         }
 
         if (enabled("direction_hud")) {
-            graphics.drawString(client.font, "Facing: " + getDirection(client.player.getYRot()),
+            graphics.drawString(client.font, (ClientSettings.russian() ? "Направление: " : "Facing: ") + getDirection(client.player.getYRot()),
                     8, y, ACCENT, true);
             y += client.font.lineHeight + 3;
         }
 
         if (enabled("server_info") && client.getCurrentServer() != null) {
             var server = client.getCurrentServer();
-            String serverLine = "Server: " + server.name + " [" + server.ip + "]";
+            String serverLine = (ClientSettings.russian() ? "Сервер: " : "Server: ") + server.name + " [" + server.ip + "]";
             graphics.drawString(client.font, serverLine, 8, y, MUTED, true);
         }
 
@@ -175,11 +175,11 @@ public final class HudFeatureRenderer {
                 keySize, keySize, client.options.keyDown.isDown());
         drawKey(graphics, client, "D", left + (keySize + gap) * 2, top + keySize + gap,
                 keySize, keySize, client.options.keyRight.isDown());
-        drawKey(graphics, client, "SPACE", left, top + (keySize + gap) * 2,
+        drawKey(graphics, client, ClientSettings.russian() ? "ПРОБЕЛ" : "SPACE", left, top + (keySize + gap) * 2,
                 keySize * 3 + gap * 2, 14, client.options.keyJump.isDown());
         drawKey(graphics, client, "SHIFT", left, top + (keySize + gap) * 2 + 16,
                 31, 14, client.options.keyShift.isDown());
-        drawKey(graphics, client, "SPRINT", left + 33, top + (keySize + gap) * 2 + 16,
+        drawKey(graphics, client, ClientSettings.russian() ? "БЕГ" : "SPRINT", left + 33, top + (keySize + gap) * 2 + 16,
                 33, 14, client.options.keySprint.isDown());
     }
 
@@ -207,6 +207,18 @@ public final class HudFeatureRenderer {
     private static String getDirection(float yaw) {
         float normalizedYaw = (yaw % 360.0F + 360.0F) % 360.0F;
         int directionIndex = (int) Math.floor((normalizedYaw + 22.5F) / 45.0F) % 8;
+        if (ClientSettings.russian()) {
+            return switch (directionIndex) {
+                case 0 -> "Юг";
+                case 1 -> "Юго-запад";
+                case 2 -> "Запад";
+                case 3 -> "Северо-запад";
+                case 4 -> "Север";
+                case 5 -> "Северо-восток";
+                case 6 -> "Восток";
+                default -> "Юго-восток";
+            };
+        }
         return switch (directionIndex) {
             case 0 -> "South";
             case 1 -> "South-West";
