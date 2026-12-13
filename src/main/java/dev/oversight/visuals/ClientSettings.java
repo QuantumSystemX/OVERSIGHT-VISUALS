@@ -15,7 +15,8 @@ public final class ClientSettings {
     private static final int[] PANEL_COLORS = {0xF0141420,0xF01B2030,0xF022182C,0xF01B2928,0xF02A2020};
     private static final int[] WATERMARK_COLORS = {0xFFB477FF,0xFF55D6FF,0xFFFF72B6,0xFF7CFF9B,0xFFFFC45C,0xFFFFFFFF};
     private static String language="en";
-    private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelX=-1, panelY=-1;
+    private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelAccent=0xFF9B5CFF, panelX=-1, panelY=-1;
+    private static int panelAlpha=88, panelStyle=0, panelRadius=10;
     private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
     private static float interfaceScale=1.0f;
     private static int trailStyle=0, pearlStyle=0, trailWidth=2, pearlWidth=2;
@@ -32,6 +33,10 @@ public final class ClientSettings {
             language=VALUES.getProperty("language","en");
             if(!language.equals("ru")&&!language.equals("en"))language="en";
             panelColor=parseColor(VALUES.getProperty("panelColor"),panelColor);
+            panelAccent=parseColor(VALUES.getProperty("panelAccent"),panelAccent);
+            panelAlpha=clampAlpha(parseInt(VALUES.getProperty("panelAlpha"),88));
+            panelStyle=clampMode(parseInt(VALUES.getProperty("panelStyle"),0));
+            panelRadius=clampRadius(parseInt(VALUES.getProperty("panelRadius"),10));
             watermarkColor=parseColor(VALUES.getProperty("watermarkColor"),watermarkColor);
             panelX=parseInt(VALUES.getProperty("panelX"),-1);
             panelY=parseInt(VALUES.getProperty("panelY"),-1);
@@ -52,6 +57,10 @@ public final class ClientSettings {
         load();
         VALUES.setProperty("language",language);
         VALUES.setProperty("panelColor",Integer.toUnsignedString(panelColor));
+        VALUES.setProperty("panelAccent",Integer.toUnsignedString(panelAccent));
+        VALUES.setProperty("panelAlpha",Integer.toString(panelAlpha));
+        VALUES.setProperty("panelStyle",Integer.toString(panelStyle));
+        VALUES.setProperty("panelRadius",Integer.toString(panelRadius));
         VALUES.setProperty("watermarkColor",Integer.toUnsignedString(watermarkColor));
         VALUES.setProperty("panelX",Integer.toString(panelX));
         VALUES.setProperty("panelY",Integer.toString(panelY));
@@ -74,9 +83,17 @@ public final class ClientSettings {
     public static String language(){load();return language;}
     public static boolean russian(){return language().equals("ru");}
     public static void toggleLanguage(){load();language=language.equals("en")?"ru":"en";save();}
-    public static int panelColor(){load();return panelColor;}
+    public static int panelColor(){load();int alpha=panelStyle==1?255:panelStyle==2?Math.min(panelAlpha,58):panelAlpha;return (alpha<<24)|(panelColor&0x00FFFFFF);}
+    public static int panelAccent(){load();return panelAccent;}
+    public static int panelAlpha(){load();return panelAlpha;}
+    public static int panelStyle(){load();return panelStyle;}
+    public static int panelRadius(){load();return panelRadius;}
+    public static void cyclePanelAlpha(){panelAlpha=panelAlpha>=100?35:Math.min(100,panelAlpha+5);save();}
+    public static void cyclePanelStyle(){panelStyle=(panelStyle+1)%3;save();}
+    public static void cyclePanelRadius(){panelRadius=panelRadius>=18?0:panelRadius+3;save();}
+    public static void cyclePanelAccent(){panelAccent=next(WATERMARK_COLORS,panelAccent);save();}
     public static int watermarkColor(){load();return watermarkColor;}
-    public static void cyclePanelColor(){panelColor=next(PANEL_COLORS,panelColor);save();}
+    public static void cyclePanelColor(){panelColor=next(PANEL_COLORS,panelColor)&0x00FFFFFF;save();}
     public static void cycleWatermarkColor(){watermarkColor=next(WATERMARK_COLORS,watermarkColor);save();}
     public static int panelX(){load();return panelX;}
     public static int panelY(){load();return panelY;}
@@ -108,6 +125,8 @@ public final class ClientSettings {
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
     private static int clampMode(int value){return Math.max(0,Math.min(3,value));}
     private static int clampWidth(int value){return Math.max(1,Math.min(4,value));}
+    private static int clampAlpha(int value){return Math.max(35,Math.min(100,value));}
+    private static int clampRadius(int value){return Math.max(0,Math.min(18,value));}
     private static float clampScale(float value){return Math.max(0.50f,Math.min(1.25f,value));}
     private static float parseFloat(String value,float fallback){try{return value==null?fallback:Float.parseFloat(value);}catch(NumberFormatException ignored){return fallback;}}
 
