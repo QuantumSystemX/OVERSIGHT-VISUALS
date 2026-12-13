@@ -57,7 +57,7 @@ public final class PulseFeatureHudRenderer {
                 int center = client.getWindow().getGuiScaledWidth() / 2;
                 int y = client.getWindow().getGuiScaledHeight() - 66;
                 String name = target.getName().getString();
-                String health = String.format(java.util.Locale.ROOT, "%.1f / %.1f HP",
+                String health = String.format(java.util.Locale.ROOT, ClientSettings.russian() ? "%.1f / %.1f ОЗ" : "%.1f / %.1f HP",
                         target.getHealth(), target.getMaxHealth());
                 int boxWidth = Math.max(client.font.width(name), client.font.width(health)) + 22;
                 int left = center - boxWidth / 2;
