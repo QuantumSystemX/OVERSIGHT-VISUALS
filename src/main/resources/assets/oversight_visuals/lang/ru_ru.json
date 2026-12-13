@@ -1,5 +1,8 @@
 {
   "key.category.oversight_visuals.main": "OVERSIGHT VISUALS",
   "key.oversight_visuals.open_menu": "Открыть меню OVERSIGHT",
-  "module.oversight_visuals.oversight_cape": "Плащ OVERSIGHT"
+  "module.oversight_visuals.oversight_cape": "Плащ OVERSIGHT",
+  "module.oversight_visuals.fullbright": "Полная яркость",
+  "module.oversight_visuals.keystrokes": "Нажатия клавиш",
+  "module.oversight_visuals.custom_crosshair": "Кастомный прицел"
 }
