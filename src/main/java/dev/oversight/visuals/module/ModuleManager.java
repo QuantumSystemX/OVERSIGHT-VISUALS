@@ -1,7 +1,6 @@
 package dev.oversight.visuals.module;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.ParticleStatus;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -51,20 +50,20 @@ public final class ModuleManager {
         register(new Module("pulse_watermark", "Pulse Watermark", "Animates the watermark with a soft brightness pulse.", Category.ANIMATIONS) { });
         register(new Module("rainbow_crosshair", "Rainbow Crosshair", "Animates the crosshair through a smooth color cycle.", Category.ANIMATIONS) { });
 
-        register(new Module("reduced_particles", "Reduced Particles", "Temporarily switches particle rendering to Minimal.", Category.RENDER) {
-            private ParticleStatus previous;
+        register(new Module("reduced_weather", "Reduced Weather", "Temporarily minimizes the weather rendering radius.", Category.RENDER) {
+            private Integer previous;
 
             @Override
             protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
-                previous = client.options.particles().get();
-                client.options.particles().set(ParticleStatus.MINIMAL);
+                previous = client.options.weatherRadius().get();
+                client.options.weatherRadius().set(0);
             }
 
             @Override
             protected void onDisable() {
                 if (previous != null) {
-                    Minecraft.getInstance().options.particles().set(previous);
+                    Minecraft.getInstance().options.weatherRadius().set(previous);
                     previous = null;
                 }
             }
