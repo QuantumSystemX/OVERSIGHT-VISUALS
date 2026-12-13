@@ -57,7 +57,10 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        // Avoid Minecraft's per-frame blur pipeline: opening this screen while another
+        // screen transition has already blurred the frame can throw
+        // IllegalStateException("Can only blur once per frame") on 1.21.11.
+        graphics.fill(0, 0, width, height, 0x99000000);
 
         int left = panelLeft;
         int top = panelTop;
