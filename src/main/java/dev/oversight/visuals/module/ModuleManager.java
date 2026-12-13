@@ -147,6 +147,8 @@ public final class ModuleManager {
         register(new Module("low_health_alert", "Low Health Alert", "Shows a warning when health drops below 25 percent.", Category.UTILITY) { });
         register(new Module("low_food_alert", "Low Food Alert", "Warns when the hunger bar reaches six points or less.", Category.UTILITY) { });
         register(new Module("durability_alert", "Durability Alert", "Warns once when a held or worn item reaches 10 percent durability.", Category.UTILITY) { });
+        register(new Module("low_air_alert", "Low Air Alert", "Warns when your underwater air supply is running low.", Category.UTILITY) { });
+        register(new Module("void_warning", "Void Warning", "Warns when you approach the bottom of the world.", Category.UTILITY) { });
 
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
         register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
