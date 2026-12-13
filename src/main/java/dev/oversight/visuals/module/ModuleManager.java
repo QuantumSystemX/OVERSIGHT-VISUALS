@@ -85,6 +85,7 @@ public final class ModuleManager {
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
+        register(new Module("pearl_tracer", "Pearl Tracer", "Draws a client-side trail behind ender pearls thrown by you.", Category.RENDER) { });
         register(new Module("fps_boost", "FPS Boost", "Reduces particles, disables clouds and entity shadows, and turns off VSync. Original settings are restored when disabled.", Category.RENDER) {
             private Boolean previousVsync;
             private Boolean previousEntityShadows;
