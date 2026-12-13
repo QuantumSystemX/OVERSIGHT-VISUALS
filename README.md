@@ -28,7 +28,7 @@ HUD modules are disabled by default and can be toggled in the menu.
 - Java target: 21
 - Build system: Gradle + Fabric Loom
 
-**Build verification:** GitHub Actions build #23 completed successfully on 2026-12-13. The workflow uploaded the remapped JAR artifact.
+**Build verification:** The previous build completed successfully. A follow-up build is being triggered for the menu blur fix committed on 2026-12-13.
 
 **In-game testing:** not yet completed. A successful Gradle build confirms compilation and packaging, but does not by itself confirm runtime behavior in Minecraft.
 
