@@ -27,14 +27,7 @@ public final class PulseFeatureController {
             }
 
             Entity crosshairEntity = client.hitResult instanceof EntityHitResult hit ? hit.getEntity() : null;
-            if (enabled("hitbox_highlight") && crosshairEntity instanceof LivingEntity living) {
-                if (highlighted != living) {
-                    restoreHighlight();
-                    highlighted = living;
-                    highlightedPreviousGlow = living.isCurrentlyGlowing();
-                    living.setGlowingTag(true);
-                }
-            } else restoreHighlight();
+            restoreHighlight();
 
             boolean attackDown = client.options.keyAttack.isDown();
             if (attackDown && !attackWasDown && crosshairEntity instanceof LivingEntity living) {
