@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int W=340,H=360,SIDE=108,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
+    private static final int W=400,H=340,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
     private boolean settings,dragging;
@@ -81,14 +81,17 @@ public final class ModuleMenuScreen extends Screen {
                 Module m=list.get(i);g.fill(x-6,y-4,right-13,y+25,0xFF242331);
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
                 g.drawString(font,m.isEnabled()?"ON":"OFF",right-40,y+1,m.isEnabled()?ACCENT:MUTED,false);
-                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);y+=34;
+                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);y+=31;
             }
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
             if(list.size()>8)g.drawString(font,"+"+(list.size()-8)+" more",x,bottom-34,MUTED,false);
         }
-        search.visible=!settings;if(search.visible)search.render(g,mx,my,delta);
+        search.visible=!settings;
+        search.setX(left+139);
+        search.setY(top+51);
+        if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.11",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.12",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -157,7 +160,7 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
             }else if(!settings){
                 int y=top+79;List<Module> list=visibleModules();
-                for(int i=0;i<Math.min(8,list.size());i++){if(mx>=left+133&&mx<=left+W-13&&my>=y-4&&my<=y+25){list.get(i).toggle();return true;}y+=34;}
+                for(int i=0;i<Math.min(8,list.size());i++){if(mx>=left+133&&mx<=left+W-13&&my>=y-4&&my<=y+25){list.get(i).toggle();return true;}y+=31;}
             }
         }
         return super.mouseClicked(e,doubleClick);
