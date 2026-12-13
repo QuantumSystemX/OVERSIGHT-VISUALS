@@ -186,21 +186,21 @@ public final class AnimationFeatureController {
 
         Vec3 nose = modelPoint(center, forward, side, up, 1.05, 0.0, 0.0);
         Vec3 tail = modelPoint(center, forward, side, up, -0.95, 0.0, 0.0);
-        Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.015);
-        Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.015);
+        Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.30);
+        Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.30);
         Vec3 leftRear = modelPoint(center, forward, side, up, -0.82, -0.58, 0.015);
         Vec3 rightRear = modelPoint(center, forward, side, up, -0.82, 0.58, 0.015);
 
         if (fill != null) {
             Vec3 wingNoseTop = modelPoint(center, forward, side, up, 1.05, 0.0, 0.045);
-            Vec3 leftTipTop = modelPoint(center, forward, side, up, -0.28, -1.35, 0.045);
-            Vec3 rightTipTop = modelPoint(center, forward, side, up, -0.28, 1.35, 0.045);
+            Vec3 leftTipTop = modelPoint(center, forward, side, up, -0.28, -1.35, 0.30);
+            Vec3 rightTipTop = modelPoint(center, forward, side, up, -0.28, 1.35, 0.30);
             Vec3 leftRearTop = modelPoint(center, forward, side, up, -0.82, -0.58, 0.045);
             Vec3 rightRearTop = modelPoint(center, forward, side, up, -0.82, 0.58, 0.045);
             Vec3 tailTop = modelPoint(center, forward, side, up, -0.95, 0.0, 0.045);
             Vec3 wingNoseBottom = modelPoint(center, forward, side, up, 1.05, 0.0, -0.025);
-            Vec3 leftTipBottom = modelPoint(center, forward, side, up, -0.28, -1.35, -0.025);
-            Vec3 rightTipBottom = modelPoint(center, forward, side, up, -0.28, 1.35, -0.025);
+            Vec3 leftTipBottom = modelPoint(center, forward, side, up, -0.28, -1.35, 0.23);
+            Vec3 rightTipBottom = modelPoint(center, forward, side, up, -0.28, 1.35, 0.23);
             Vec3 leftRearBottom = modelPoint(center, forward, side, up, -0.82, -0.58, -0.025);
             Vec3 rightRearBottom = modelPoint(center, forward, side, up, -0.82, 0.58, -0.025);
             Vec3 tailBottom = modelPoint(center, forward, side, up, -0.95, 0.0, -0.025);
@@ -337,9 +337,11 @@ public final class AnimationFeatureController {
 
     private static Vec3 modelPoint(Vec3 center, Vec3 forward, Vec3 side, Vec3 up,
                                    double longitudinal, double lateral, double vertical) {
-        return center.add(forward.scale(longitudinal * 1.45))
-                .add(side.scale(lateral * 1.45))
-                .add(up.scale(vertical * 1.45));
+        // Uniformly reduce the entire model while keeping its proportions.
+        double scale = 1.05;
+        return center.add(forward.scale(longitudinal * scale))
+                .add(side.scale(lateral * scale))
+                .add(up.scale(vertical * scale));
     }
 
     private static void droneLine(PoseStack.Pose pose, VertexConsumer out, Vec3 a, Vec3 b,
