@@ -149,6 +149,9 @@ public final class ModuleMenuScreen extends Screen {
             case "local_clock"->"Местное время";
             case "hit_marker"->"Индикатор удара";
             case "target_hud"->"Информация о цели";
+            case "death_animation"->"Анимация смерти";
+            case "death_effects"->"Эффекты смерти";
+            case "player_animations"->"Анимации игроков";
             case "pulse_watermark"->"Пульсация надписи";
             case "rainbow_crosshair"->"Радужный прицел";
             case "hit_sound"->"Звук удара";
@@ -188,6 +191,9 @@ public final class ModuleMenuScreen extends Screen {
             case "local_clock"->"Показывает местное время компьютера";
             case "hit_marker"->"Показывает индикатор при атаке существа";
             case "target_hud"->"Показывает последнюю цель и её здоровье";
+            case "death_animation"->"Показывает визуальную последовательность при смерти игрока";
+            case "death_effects"->"Добавляет души, пыль и кольца частиц при смерти";
+            case "player_animations"->"Добавляет мягкие визуальные эффекты вокруг игроков";
             case "pulse_watermark"->"Плавно изменяет яркость надписи клиента";
             case "rainbow_crosshair"->"Плавно меняет цвет прицела";
             case "hit_sound"->"Воспроизводит звук при атаке существа";
@@ -237,6 +243,9 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+77&&my<=top+103){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
                 if(my>=top+140&&my<=top+166){ClientSettings.cyclePanelColor();return true;}
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
+                if(my>=top+274&&my<=top+294){ClientSettings.cycleAnimationSpeed();return true;}
+                if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationSmoothness();return true;}
+                if(my>=top+314&&my<=top+334){ClientSettings.cycleAnimationIntensity();return true;}
             }else if(!settings){
                 List<Module> list=visibleModules();
                 int rows=visibleRows();
