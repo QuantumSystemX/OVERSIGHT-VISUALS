@@ -80,7 +80,7 @@ public final class ClientSettings {
     public static void cycleAnimationSmoothness(){animationSmoothness=animationSmoothness%5+1;save();}
     public static void cycleAnimationIntensity(){animationIntensity=animationIntensity%5+1;save();}
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
-    private static float clampScale(float value){return Math.max(0.75f,Math.min(1.25f,value));}
+    private static float clampScale(float value){return Math.max(0.50f,Math.min(1.25f,value));}
     private static float parseFloat(String value,float fallback){try{return value==null?fallback:Float.parseFloat(value);}catch(NumberFormatException ignored){return fallback;}}
 
     private static int next(int[] colors,int current) {
