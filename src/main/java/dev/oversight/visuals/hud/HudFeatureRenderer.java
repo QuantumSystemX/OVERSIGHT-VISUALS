@@ -5,6 +5,8 @@ import dev.oversight.visuals.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
@@ -53,6 +55,32 @@ public final class HudFeatureRenderer {
                     client.player.getBlockZ()
             );
             graphics.drawString(client.font, position, 8, y, MUTED, true);
+        }
+
+        if (enabled("armor_hud")) {
+            EquipmentSlot[] armorSlots = {
+                    EquipmentSlot.HEAD,
+                    EquipmentSlot.CHEST,
+                    EquipmentSlot.LEGS,
+                    EquipmentSlot.FEET
+            };
+            int armorX = client.getWindow().getGuiScaledWidth() - 26;
+            int armorY = 8;
+            for (EquipmentSlot slot : armorSlots) {
+                ItemStack stack = client.player.getItemBySlot(slot);
+                if (stack.isEmpty()) {
+                    continue;
+                }
+
+                graphics.renderItem(stack, armorX, armorY);
+                if (stack.isDamageableItem()) {
+                    int remaining = Math.max(0, stack.getMaxDamage() - stack.getDamageValue());
+                    int percent = remaining * 100 / stack.getMaxDamage();
+                    int color = percent <= 20 ? 0xFFFF5555 : percent <= 50 ? 0xFFFFC45C : WHITE;
+                    graphics.drawString(client.font, percent + "%", armorX - 29, armorY + 5, color, true);
+                }
+                armorY += 20;
+            }
         }
     }
 
