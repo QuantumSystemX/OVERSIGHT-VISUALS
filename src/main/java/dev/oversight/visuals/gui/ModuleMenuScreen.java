@@ -311,8 +311,12 @@ public final class ModuleMenuScreen extends Screen {
             int sy=cy+5;
             if(mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23){settings=true;return true;}
             if(settings&&mx>=left+134&&mx<=left+W-10){
-                if(my>=top+77&&my<=top+103){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
-                if(my>=top+140&&my<=top+166){ClientSettings.cyclePanelColor();return true;}
+                if(my>=top+57&&my<=top+79){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
+                if(my>=top+87&&my<=top+109){ClientSettings.cyclePanelColor();return true;}
+                if(my>=top+106&&my<=top+128){ClientSettings.cyclePanelAlpha();return true;}
+                if(my>=top+125&&my<=top+147){ClientSettings.cyclePanelStyle();return true;}
+                if(my>=top+144&&my<=top+166){ClientSettings.cyclePanelRadius();return true;}
+                if(my>=top+163&&my<=top+185){ClientSettings.cyclePanelAccent();return true;}
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
                 if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
