@@ -46,8 +46,15 @@ public final class HitboxRenderer {
 
     private static void edge(PoseStack.Pose pose, VertexConsumer out,
                              double ax,double ay,double az,double bx,double by,double bz) {
-        out.addVertex(pose.pose(),(float)ax,(float)ay,(float)az).setColor(190,105,255,255);
-        out.addVertex(pose.pose(),(float)bx,(float)by,(float)bz).setColor(190,105,255,255);
+        // RenderTypes.lines requires NORMAL and LINE_WIDTH on every vertex.
+        out.addVertex(pose.pose(),(float)ax,(float)ay,(float)az)
+                .setColor(190,105,255,255)
+                .setNormal(0.0f,1.0f,0.0f)
+                .setLineWidth(1.0f);
+        out.addVertex(pose.pose(),(float)bx,(float)by,(float)bz)
+                .setColor(190,105,255,255)
+                .setNormal(0.0f,1.0f,0.0f)
+                .setLineWidth(1.0f);
     }
 
     private static boolean enabled(String id) {
