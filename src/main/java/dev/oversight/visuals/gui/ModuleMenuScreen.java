@@ -14,7 +14,7 @@ import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
-    private static final int PANEL_HEIGHT = 270;
+    private static final int PANEL_HEIGHT = 340;
     private static final int BACKGROUND = 0xF0141420;
     private static final int SIDEBAR = 0xF01B1B2A;
     private static final int ACCENT = 0xFF9B5CFF;
@@ -106,7 +106,7 @@ public final class ModuleMenuScreen extends Screen {
             graphics.drawString(font, message, contentLeft, top + 91, MUTED, false);
         } else {
             int moduleY = top + 82;
-            int visibleCount = Math.min(modules.size(), 4);
+            int visibleCount = Math.min(modules.size(), 6);
             for (int i = 0; i < visibleCount; i++) {
                 Module module = modules.get(i);
                 int rowRight = right - 16;
@@ -127,7 +127,7 @@ public final class ModuleMenuScreen extends Screen {
         }
 
         graphics.drawString(font, "RIGHT SHIFT  ·  CLOSE", left + 16, bottom - 18, MUTED, false);
-        graphics.drawString(font, "v0.1.0", right - 48, bottom - 18, MUTED, false);
+        graphics.drawString(font, "v0.2.0", right - 48, bottom - 18, MUTED, false);
         // Render the search widget directly. Screen.render() also renders the background,
         // which invokes Minecraft's blur pipeline and can throw when another blur already
         // ran during the same frame on 1.21.11.
@@ -152,7 +152,7 @@ public final class ModuleMenuScreen extends Screen {
             int contentLeft = panelLeft + 151;
             int moduleY = panelTop + 82;
             List<Module> modules = getVisibleModules();
-            for (int i = 0; i < Math.min(modules.size(), 4); i++) {
+            for (int i = 0; i < Math.min(modules.size(), 6); i++) {
                 Module module = modules.get(i);
                 if (mouseX >= contentLeft - 7 && mouseX <= panelLeft + PANEL_WIDTH - 16
                         && mouseY >= moduleY - 5 && mouseY <= moduleY + 25) {
