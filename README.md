@@ -60,7 +60,7 @@ A successful Gradle build confirms compilation and packaging, not in-game runtim
 Only Minecraft 1.21.11 is currently targeted. Minecraft 1.16.5 and other releases require separate compatibility work and testing. A version will only be marked supported after it builds and is tested against that version.
 
 
-## Version 0.5.61 — Pulse-inspired visual expansion
+## Version 0.5.611 — Pulse-inspired visual expansion
 
 This major update adds original client-side visual implementations inspired by the public PulseVisual feature set:
 - Pearl Tracer: tracks only ender pearls whose server-reported owner is the local player; bounded trail history is cleared when pearls disappear or the world changes.
