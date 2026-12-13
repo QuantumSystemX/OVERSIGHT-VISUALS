@@ -2,7 +2,7 @@ package dev.oversight.visuals.module;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.ParticleStatus;
+import net.minecraft.server.level.ParticleStatus;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
