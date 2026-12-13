@@ -17,6 +17,7 @@ public final class ModuleMenuScreen extends Screen {
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
     private boolean settings,dragging;
+    private int scrollOffset;
     private int left,top;
     private double offsetX,offsetY;
     private EditBox search;
@@ -76,22 +77,37 @@ public final class ModuleMenuScreen extends Screen {
         else{
             g.drawString(font,categoryName(category),x,top+18,TEXT,false);
             g.drawString(font,tr("МОДУЛИ","MODULES"),x,top+34,MUTED,false);
-            List<Module> list=visibleModules();int y=top+79;
-            for(int i=0;i<Math.min(8,list.size());i++){
-                Module m=list.get(i);g.fill(x-6,y-4,right-13,y+25,0xFF242331);
+            List<Module> list=visibleModules();
+            int rows=visibleRows();
+            scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
+            int listTop=top+79;
+            g.enableScissor(left+132,listTop-5,right-10,bottom-26);
+            for(int i=scrollOffset;i<Math.min(list.size(),scrollOffset+rows);i++){
+                Module m=list.get(i);
+                int y=listTop+(i-scrollOffset)*31;
+                g.fill(x-6,y-4,right-18,y+25,0xFF242331);
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
-                g.drawString(font,m.isEnabled()?"ON":"OFF",right-40,y+1,m.isEnabled()?ACCENT:MUTED,false);
-                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);y+=31;
+                g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
+                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);
             }
+            g.disableScissor();
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
-            if(list.size()>8)g.drawString(font,"+"+(list.size()-8)+" more",x,bottom-34,MUTED,false);
+            else if(list.size()>rows){
+                int trackTop=listTop-2,trackBottom=bottom-30,trackHeight=trackBottom-trackTop;
+                int thumbHeight=Math.max(18,trackHeight*rows/list.size());
+                int maxScroll=list.size()-rows;
+                int thumbTop=trackTop+(trackHeight-thumbHeight)*scrollOffset/maxScroll;
+                g.fill(right-8,trackTop,right-5,trackBottom,0x665D566A);
+                g.fill(right-8,thumbTop,right-5,thumbTop+thumbHeight,ACCENT);
+                g.drawString(font,tr("Прокрутка: колёсико мыши","Scroll: mouse wheel"),x,bottom-17,MUTED,false);
+            }
         }
         search.visible=!settings;
         search.setX(left+139);
         search.setY(top+51);
         if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.22",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.3",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -144,13 +160,26 @@ public final class ModuleMenuScreen extends Screen {
         };
     }
 
+    private int visibleRows(){return Math.max(1,(H-79-30)/31);}
+
+    @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
+        if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+74&&mouseY<=top+H-26){
+            List<Module> list=visibleModules();
+            int max=Math.max(0,list.size()-visibleRows());
+            if(max>0){
+                scrollOffset=Math.max(0,Math.min(max,scrollOffset-(int)Math.signum(verticalAmount)*3));
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
+    }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
         double mx=e.x(),my=e.y();
         if(e.button()==0){
             if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42){dragging=true;offsetX=mx-left;offsetY=my-top;return true;}
             int cy=top+55;
             for(Category c:Category.values()){
-                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;if(search!=null)search.setValue("");return true;}
+                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;scrollOffset=0;if(search!=null)search.setValue("");return true;}
                 cy+=25;
             }
             int sy=cy+5;
@@ -160,8 +189,14 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+140&&my<=top+166){ClientSettings.cyclePanelColor();return true;}
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
             }else if(!settings){
-                int y=top+79;List<Module> list=visibleModules();
-                for(int i=0;i<Math.min(8,list.size());i++){if(mx>=left+133&&mx<=left+W-13&&my>=y-4&&my<=y+25){list.get(i).toggle();return true;}y+=31;}
+                List<Module> list=visibleModules();
+                int rows=visibleRows();
+                scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
+                if(mx>=left+132&&mx<=left+W-10&&my>=top+74&&my<=top+H-26){
+                    int row=(int)((my-(top+79))/31);
+                    int index=scrollOffset+row;
+                    if(row>=0&&row<rows&&index<list.size()){list.get(index).toggle();return true;}
+                }
             }
         }
         return super.mouseClicked(e,doubleClick);
