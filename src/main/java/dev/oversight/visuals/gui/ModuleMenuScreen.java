@@ -64,9 +64,10 @@ public final class ModuleMenuScreen extends Screen {
         g.pose().scale(uiScale,uiScale);
         g.enableScissor(left,top,left+W,top+Math.max(1,(int)(H*openProgress)));
         int right=left+W,bottom=top+H;
-        g.fill(left,top,right,bottom,ClientSettings.panelColor());
-        g.fill(left,top,left+SIDE,bottom,0xF01B1B2A);
-        g.fill(left,top,right,top+3,ACCENT);
+        drawRoundedPanel(g,left,top,W,H,ClientSettings.panelColor(),ClientSettings.panelRadius());
+        int sidebarAlpha=(ClientSettings.panelColor()>>>24)&255;
+        g.fill(left+1,top+ClientSettings.panelRadius(),left+SIDE,bottom-ClientSettings.panelRadius(),(Math.max(0,sidebarAlpha-8)<<24)|0x001B1B2A);
+        g.fill(left+ClientSettings.panelRadius(),top,right-ClientSettings.panelRadius(),top+3,ClientSettings.panelAccent());
         g.fill(left,top+42,right,top+43,0x553F3A50);
         g.drawString(font,"OVERSIGHT",left+14,top+12,TEXT,false);
         g.drawString(font,tr("КЛИЕНТСКИЙ МОДУЛЬ","VISUALS / CLIENT"),left+14,top+26,MUTED,false);
@@ -76,12 +77,12 @@ public final class ModuleMenuScreen extends Screen {
         for(Category c:Category.values()){
             boolean active=!settings&&c==category,hover=uiMouseX>=left+7&&uiMouseX<=left+SIDE-7&&uiMouseY>=cy&&uiMouseY<=cy+22;
             if(active||hover)g.fill(left+7,cy,left+SIDE-7,cy+22,active?0xFF352447:0xFF292535);
-            if(active)g.fill(left+7,cy,left+10,cy+22,ACCENT);
+            if(active)g.fill(left+7,cy,left+10,cy+22,ClientSettings.panelAccent());
             g.drawString(font,categoryName(c),left+17,cy+7,active?TEXT:MUTED,false);cy+=25;
         }
         int sy=cy+5;boolean sh=uiMouseX>=left+7&&uiMouseX<=left+SIDE-7&&uiMouseY>=sy&&uiMouseY<=sy+23;
         if(settings||sh)g.fill(left+7,sy,left+SIDE-7,sy+23,settings?0xFF352447:0xFF292535);
-        if(settings)g.fill(left+7,sy,left+10,sy+23,ACCENT);
+        if(settings)g.fill(left+7,sy,left+10,sy+23,ClientSettings.panelAccent());
         g.drawString(font,tr("Настройки","Settings"),left+17,sy+7,settings?TEXT:MUTED,false);
 
         int x=left+139;
@@ -124,14 +125,29 @@ public final class ModuleMenuScreen extends Screen {
         if(search.visible)search.render(g,mx,my,delta);
     }
 
+    private void drawRoundedPanel(GuiGraphics g,int x,int y,int w,int h,int color,int radius){
+        int r=Math.max(0,Math.min(radius,Math.min(w,h)/2));
+        if(r==0){g.fill(x,y,x+w,y+h,color);return;}
+        g.fill(x+r,y,x+w-r,y+h,color);
+        g.fill(x,y+r,x+w,y+h-r,color);
+        for(int row=0;row<r;row++){
+            int dy=r-row;
+            int inset=r-(int)Math.floor(Math.sqrt((double)r*r-(double)dy*dy));
+            g.fill(x+inset,y+row,x+w-inset,y+row+1,color);
+            g.fill(x+inset,y+h-row-1,x+w-inset,y+h-row,color);
+        }
+    }
+
     private void renderSettings(GuiGraphics g,int x){
         g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),x,top+18,TEXT,false);
-        g.drawString(font,tr("Язык интерфейса","Interface language"),x,top+65,TEXT,false);
-        setting(g,x,top+81,tr("Переключить язык","Switch language")+" ["+ClientSettings.language().toUpperCase(Locale.ROOT)+"]");
-        g.drawString(font,tr("Цвет панели","Panel color"),x,top+128,TEXT,false);
-        setting(g,x,top+144,tr("Следующий цвет панели","Next panel color"));
-        g.fill(x,top+167,x+24,top+183,ClientSettings.panelColor());
-        g.drawString(font,tr("Цвет ватермарка","Watermark color"),x,top+205,TEXT,false);
+        setting(g,x,top+61,tr("Язык: ","Language: ")+ClientSettings.language().toUpperCase(Locale.ROOT));
+        setting(g,x,top+91,tr("Цвет панели","Panel color"));
+        setting(g,x,top+110,tr("Прозрачность: ","Opacity: ")+ClientSettings.panelAlpha()+"%");
+        setting(g,x,top+129,tr("Стиль: ","Style: ")+panelStyleName(ClientSettings.panelStyle()));
+        setting(g,x,top+148,tr("Скругление: ","Corner radius: ")+ClientSettings.panelRadius());
+        setting(g,x,top+167,tr("Акцентный цвет","Accent color"));
+        g.fill(x+font.width(tr("Акцентный цвет","Accent color"))+7,top+168,x+font.width(tr("Акцентный цвет","Accent color"))+27,top+181,ClientSettings.panelAccent());
+        setting(g,x,top+202,tr("Цвет ватермарка","Watermark color"));
         setting(g,x,top+221,tr("Следующий цвет ватермарка","Next watermark color"));
         g.fill(x,top+244,x+24,top+260,ClientSettings.watermarkColor());
         setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
@@ -148,6 +164,7 @@ public final class ModuleMenuScreen extends Screen {
         scaleButton(g,x+48,top+468,"+");
         scaleButton(g,x+92,top+468,"100%");
     }
+    private String panelStyleName(int style){return switch(style){case 1->tr("Сплошной","Solid");case 2->tr("Минимализм","Minimal");default->tr("Стекло","Glass");};}
     private String styleName(int style){return switch(style){case 1->tr("Радуга","Rainbow");case 2->tr("Пульсация","Pulse");case 3->tr("Затухание","Fade");default->tr("Линия","Line");};}
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
     private void scaleButton(GuiGraphics g,int x,int y,String label){
