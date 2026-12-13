@@ -133,33 +133,73 @@ public final class ModuleMenuScreen extends Screen {
     private String moduleName(Module m){
         if(!ClientSettings.russian())return m.getName();
         return switch(m.getId()){
-            case "watermark"->"Ватермарк";case "custom_crosshair"->"Свой прицел";case "dot_crosshair"->"Точечный прицел";
-            case "fps_counter"->"Счётчик FPS";case "coordinates"->"Координаты";case "armor_hud"->"Броня";
-            case "direction_hud"->"Направление";case "keystrokes"->"Клавиши";case "ping_display"->"Пинг";
-            case "biome_display"->"Биом";case "local_clock"->"Часы";case "pulse_watermark"->"Пульсация ватермарка";
-            case "rainbow_crosshair"->"Радужный прицел";case "reduced_weather"->"Меньше погоды";case "no_entity_shadows"->"Без теней";
-            case "auto_sprint"->"Автобег";case "santa_hat"->"Шапка Санты";case "oversight_cape"->"Плащ OVERSIGHT";
-            case "golden_crown"->"Золотая корона";case "server_info"->"Информация о сервере";
-            case "hit_color"->"Цвет при попадании";case "hit_particles"->"Частицы при попадании";
-            case "hit_sound"->"Звук попадания";case "hit_marker"->"Маркер попадания";case "target_hud"->"Интерфейс цели";
-            case "hitbox_highlight"->"Подсветка хитбокса";case "player_trails"->"След игрока";case "china_hat"->"Китайская шляпа";
-            case "fps_boost"->"Буст FPS";
+            case "watermark"->"Название клиента";
+            case "custom_crosshair"->"Свой прицел";
+            case "dot_crosshair"->"Точечный прицел";
+            case "hit_color"->"Подсветка при ударе";
+            case "hit_particles"->"Частицы при ударе";
+            case "fps_counter"->"Счётчик кадров";
+            case "coordinates"->"Координаты";
+            case "armor_hud"->"Индикатор брони";
+            case "direction_hud"->"Направление взгляда";
+            case "keystrokes"->"Нажатия клавиш";
+            case "ping_display"->"Задержка до сервера";
+            case "biome_display"->"Название биома";
+            case "local_clock"->"Местное время";
+            case "hit_marker"->"Индикатор удара";
+            case "target_hud"->"Информация о цели";
+            case "pulse_watermark"->"Пульсация надписи";
+            case "rainbow_crosshair"->"Радужный прицел";
+            case "hit_sound"->"Звук удара";
+            case "reduced_weather"->"Уменьшение погоды";
+            case "no_entity_shadows"->"Отключение теней";
+            case "hitbox_highlight"->"Подсветка границ существа";
+            case "fps_boost"->"Ускорение игры";
+            case "auto_sprint"->"Автоматический бег";
+            case "santa_hat"->"Новогодняя шапка";
+            case "oversight_cape"->"Плащ OVERSIGHT";
+            case "golden_crown"->"Золотая корона";
+            case "player_trails"->"След из частиц";
+            case "china_hat"->"Декоративная шляпа";
+            case "server_info"->"Сведения о сервере";
             default->m.getName();
         };
     }
     private String moduleDescription(Module m){
         if(!ClientSettings.russian())return m.getDescription();
         return switch(m.getId()){
-            case "hit_color"->"Кратко подсвечивает цель после удара";case "hit_particles"->"Частицы вокруг атакованной цели";
-            case "hit_sound"->"Локальный звук при атаке";case "hit_marker"->"Маркер при атаке цели";
-            case "target_hud"->"Имя и здоровье последней цели";case "hitbox_highlight"->"Подсвечивает существо под прицелом";case "fps_boost"->"Уменьшает частицы, отключает облака, тени сущностей и VSync";
-            case "player_trails"->"Частицы позади игрока";case "china_hat"->"Декоративное кольцо частиц над головой";
-            case "fps_counter"->"Показывает частоту кадров";case "coordinates"->"Показывает координаты XYZ";
-            case "ping_display"->"Задержка до сервера в миллисекундах";case "auto_sprint"->"Автоматический бег вперёд";
+            case "watermark"->"Показывает название клиента на экране";
+            case "custom_crosshair"->"Заменяет стандартный прицел фиолетовым";
+            case "dot_crosshair"->"Показывает точку в центре экрана";
+            case "hit_color"->"Ненадолго подсвечивает цель после удара";
+            case "hit_particles"->"Создаёт частицы вокруг атакованной цели";
+            case "fps_counter"->"Показывает количество кадров в секунду";
+            case "coordinates"->"Показывает координаты игрока X, Y и Z";
+            case "armor_hud"->"Показывает броню и её прочность";
+            case "direction_hud"->"Показывает направление взгляда";
+            case "keystrokes"->"Отображает нажатия клавиш движения";
+            case "ping_display"->"Показывает задержку до сервера";
+            case "biome_display"->"Показывает название текущего биома";
+            case "local_clock"->"Показывает местное время компьютера";
+            case "hit_marker"->"Показывает индикатор при атаке существа";
+            case "target_hud"->"Показывает последнюю цель и её здоровье";
+            case "pulse_watermark"->"Плавно изменяет яркость надписи клиента";
+            case "rainbow_crosshair"->"Плавно меняет цвет прицела";
+            case "hit_sound"->"Воспроизводит звук при атаке существа";
+            case "reduced_weather"->"Уменьшает область отображения погоды";
+            case "no_entity_shadows"->"Отключает тени существ";
+            case "hitbox_highlight"->"Подсвечивает существо под прицелом";
+            case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
+            case "auto_sprint"->"Автоматически бежит при движении вперёд";
+            case "santa_hat"->"Добавляет новогоднюю шапку моделям игроков";
+            case "oversight_cape"->"Добавляет фирменный фиолетовый плащ";
+            case "golden_crown"->"Добавляет золотую корону моделям игроков";
+            case "player_trails"->"Оставляет за игроком след из частиц";
+            case "china_hat"->"Создаёт кольцо частиц над головой";
+            case "server_info"->"Показывает название и адрес сервера";
             default->m.getDescription();
         };
     }
-
     private int visibleRows(){return Math.max(1,(H-79-30)/31);}
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
