@@ -152,6 +152,7 @@ public final class ModuleMenuScreen extends Screen {
             case "target_hud"->"Информация о цели";
             case "death_animation"->"Анимация смерти";
             case "death_effects"->"Эффекты смерти";
+            case "shahed_death_effect"->"Чёрный дрон при смерти";
             case "player_animations"->"Анимации игроков";
             case "pulse_watermark"->"Пульсация надписи";
             case "rainbow_crosshair"->"Радужный прицел";
@@ -194,6 +195,7 @@ public final class ModuleMenuScreen extends Screen {
             case "target_hud"->"Показывает последнюю цель и её здоровье";
             case "death_animation"->"Показывает визуальную последовательность при смерти игрока";
             case "death_effects"->"Добавляет души, пыль и кольца частиц при смерти";
+            case "shahed_death_effect"->"Чёрный дрон влетает в место смерти игрока";
             case "player_animations"->"Добавляет мягкие визуальные эффекты вокруг игроков";
             case "pulse_watermark"->"Плавно изменяет яркость надписи клиента";
             case "rainbow_crosshair"->"Плавно меняет цвет прицела";
