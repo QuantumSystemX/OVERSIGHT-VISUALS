@@ -4,10 +4,12 @@ import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
@@ -22,6 +24,7 @@ public final class ModuleMenuScreen extends Screen {
     private Category selectedCategory = Category.VISUALS;
     private int panelLeft;
     private int panelTop;
+    private EditBox searchBox;
 
     public ModuleMenuScreen(ModuleManager moduleManager) {
         super(Component.literal("OVERSIGHT VISUALS"));
@@ -32,6 +35,23 @@ public final class ModuleMenuScreen extends Screen {
     protected void init() {
         panelLeft = (width - PANEL_WIDTH) / 2;
         panelTop = (height - PANEL_HEIGHT) / 2;
+
+        searchBox = new EditBox(font, panelLeft + 151, panelTop + 51, 263, 20,
+                Component.literal("Search modules"));
+        searchBox.setHint(Component.literal("Search modules..."));
+        searchBox.setMaxLength(48);
+        addRenderableWidget(searchBox);
+    }
+
+    private List<Module> getVisibleModules() {
+        String query = searchBox == null ? "" : searchBox.getValue()
+                .trim().toLowerCase(Locale.ROOT);
+        return moduleManager.getByCategory(selectedCategory).stream()
+                .filter(module -> query.isEmpty()
+                        || module.getName().toLowerCase(Locale.ROOT).contains(query)
+                        || module.getDescription().toLowerCase(Locale.ROOT).contains(query)
+                        || module.getId().toLowerCase(Locale.ROOT).contains(query))
+                .toList();
     }
 
     @Override
@@ -72,17 +92,19 @@ public final class ModuleMenuScreen extends Screen {
 
         int contentLeft = left + 151;
         graphics.drawString(font, selectedCategory.getDisplayName(), contentLeft, top + 20, TEXT, false);
-        graphics.drawString(font, "MODULES", contentLeft, top + 39, MUTED, false);
+        graphics.drawString(font, "MODULES", contentLeft, top + 37, MUTED, false);
 
-        List<Module> modules = moduleManager.getByCategory(selectedCategory).stream().toList();
+        List<Module> modules = getVisibleModules();
         if (modules.isEmpty()) {
-            graphics.drawString(font, "No modules in this category yet.",
-                    contentLeft, top + 82, MUTED, false);
-            graphics.drawString(font, "The module system is ready for implementation.",
-                    contentLeft, top + 97, MUTED, false);
+            String message = searchBox != null && !searchBox.getValue().isBlank()
+                    ? "No modules match your search."
+                    : "No modules in this category yet.";
+            graphics.drawString(font, message, contentLeft, top + 91, MUTED, false);
         } else {
-            int moduleY = top + 61;
-            for (Module module : modules) {
+            int moduleY = top + 82;
+            int visibleCount = Math.min(modules.size(), 4);
+            for (int i = 0; i < visibleCount; i++) {
+                Module module = modules.get(i);
                 int rowRight = right - 16;
                 graphics.fill(contentLeft - 7, moduleY - 5, rowRight, moduleY + 25, 0xFF242331);
                 graphics.drawString(font, module.getName(), contentLeft, moduleY + 2, TEXT, false);
@@ -94,37 +116,42 @@ public final class ModuleMenuScreen extends Screen {
                 }
                 moduleY += 36;
             }
+            if (modules.size() > visibleCount) {
+                graphics.drawString(font, "+" + (modules.size() - visibleCount) + " more",
+                        contentLeft, top + PANEL_HEIGHT - 37, MUTED, false);
+            }
         }
 
         graphics.drawString(font, "RIGHT SHIFT  ·  CLOSE", left + 16, bottom - 18, MUTED, false);
         graphics.drawString(font, "v0.1.0", right - 48, bottom - 18, MUTED, false);
+        super.render(graphics, mouseX, mouseY, delta);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) {
-            return super.mouseClicked(mouseX, mouseY, button);
-        }
-
-        int categoryY = panelTop + 57;
-        for (Category category : Category.values()) {
-            if (mouseX >= panelLeft + 8 && mouseX <= panelLeft + 124
-                    && mouseY >= categoryY && mouseY <= categoryY + 23) {
-                selectedCategory = category;
-                return true;
+        if (button == 0) {
+            int categoryY = panelTop + 57;
+            for (Category category : Category.values()) {
+                if (mouseX >= panelLeft + 8 && mouseX <= panelLeft + 124
+                        && mouseY >= categoryY && mouseY <= categoryY + 23) {
+                    selectedCategory = category;
+                    return true;
+                }
+                categoryY += 26;
             }
-            categoryY += 26;
-        }
 
-        int contentLeft = panelLeft + 151;
-        int moduleY = panelTop + 61;
-        for (Module module : moduleManager.getByCategory(selectedCategory)) {
-            if (mouseX >= contentLeft - 7 && mouseX <= panelLeft + PANEL_WIDTH - 16
-                    && mouseY >= moduleY - 5 && mouseY <= moduleY + 25) {
-                module.toggle();
-                return true;
+            int contentLeft = panelLeft + 151;
+            int moduleY = panelTop + 82;
+            List<Module> modules = getVisibleModules();
+            for (int i = 0; i < Math.min(modules.size(), 4); i++) {
+                Module module = modules.get(i);
+                if (mouseX >= contentLeft - 7 && mouseX <= panelLeft + PANEL_WIDTH - 16
+                        && mouseY >= moduleY - 5 && mouseY <= moduleY + 25) {
+                    module.toggle();
+                    return true;
+                }
+                moduleY += 36;
             }
-            moduleY += 36;
         }
 
         return super.mouseClicked(mouseX, mouseY, button);
