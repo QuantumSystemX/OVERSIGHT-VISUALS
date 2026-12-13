@@ -142,6 +142,11 @@ public final class ModuleManager {
         register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.COSMETIC) { });
 
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
+        register(new Module("auto_tool", "Auto Tool", "Selects the strongest hotbar tool for the block you are mining.", Category.UTILITY) { });
+        register(new Module("auto_jump", "Auto Jump", "Automatically jumps while moving forward and grounded.", Category.UTILITY) { });
+        register(new Module("low_health_alert", "Low Health Alert", "Shows a warning when health drops below 25 percent.", Category.UTILITY) { });
+        register(new Module("low_food_alert", "Low Food Alert", "Warns when the hunger bar reaches six points or less.", Category.UTILITY) { });
+        register(new Module("durability_alert", "Durability Alert", "Warns once when a held or worn item reaches 10 percent durability.", Category.UTILITY) { });
 
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
         register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
