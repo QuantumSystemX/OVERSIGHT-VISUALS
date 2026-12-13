@@ -8,6 +8,7 @@ import dev.oversight.visuals.hud.HudFeatureRenderer;
 import dev.oversight.visuals.hud.PulseFeatureHudRenderer;
 import dev.oversight.visuals.module.ModuleManager;
 import dev.oversight.visuals.utility.PulseFeatureController;
+import dev.oversight.visuals.render.HitboxRenderer;
 import dev.oversight.visuals.utility.UtilityFeatureController;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,6 +31,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         CosmeticRenderer.register();
         UtilityFeatureController.register();
         PulseFeatureController.register();
+        HitboxRenderer.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
