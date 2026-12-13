@@ -4,9 +4,17 @@ A modular Minecraft Fabric client focused on visual customization.
 
 ## Current status
 
-**Prototype stage.** The repository contains the Fabric project foundation, module categories and registry, a dark category-based menu, and a Right Shift keybinding.
+**Prototype stage — Minecraft 1.21.11.**
 
-The menu currently provides category navigation. Feature modules are not implemented yet, so the category lists are intentionally empty. No distributable JAR has been verified.
+Implemented in the repository:
+- Fabric client initializer and module registry
+- Category-based menu opened and closed with Right Shift
+- First HUD modules: Watermark, FPS Counter and Coordinates
+- HUD rendering registered through Fabric's HudElement API
+
+The three HUD modules are disabled by default and can be toggled in the menu. This is an early prototype: there are no advanced ESP features, draggable HUD editor, search, settings system or 1.16.5 adapter yet.
+
+**Build status:** not yet verified in GitHub Actions. A distributable JAR is not confirmed.
 
 ## Planned features
 
