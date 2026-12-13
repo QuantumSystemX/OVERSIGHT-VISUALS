@@ -143,8 +143,6 @@ public final class ModuleMenuScreen extends Screen {
         setting(g,x,top+383,tr("Стиль жемчуга: ","Pearl style: ")+styleName(ClientSettings.pearlStyle()));
         setting(g,x,top+402,tr("Ширина жемчуга: ","Pearl width: ")+ClientSettings.pearlWidth());
         setting(g,x,top+421,tr("Цвет жемчуга","Pearl color"));
-        g.fill(x,top+443,x+24,top+459,ClientSettings.trailColor());
-        g.fill(x+31,top+443,x+55,top+459,ClientSettings.pearlColor());
         g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,top+451,TEXT,false);
         scaleButton(g,x+4,top+468,"−");
         scaleButton(g,x+48,top+468,"+");
@@ -302,7 +300,13 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
                 if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationIntensity();return true;}
-                if(my>=top+335&&my<=top+355){
+                if(my>=top+326&&my<=top+344){ClientSettings.cycleTrailStyle();return true;}
+                if(my>=top+345&&my<=top+363){ClientSettings.cycleTrailWidth();return true;}
+                if(my>=top+364&&my<=top+382){ClientSettings.cycleTrailColor();return true;}
+                if(my>=top+383&&my<=top+401){ClientSettings.cyclePearlStyle();return true;}
+                if(my>=top+402&&my<=top+420){ClientSettings.cyclePearlWidth();return true;}
+                if(my>=top+421&&my<=top+439){ClientSettings.cyclePearlColor();return true;}
+                if(my>=top+468&&my<=top+488){
                     if(mx>=left+143&&mx<=left+185)ClientSettings.decreaseInterfaceScale();
                     else if(mx>=left+187&&mx<=left+229)ClientSettings.increaseInterfaceScale();
                     else if(mx>=left+231&&mx<=left+283)ClientSettings.resetInterfaceScale();
