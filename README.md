@@ -4,7 +4,7 @@ A modular Minecraft Fabric client focused on visual customization.
 
 ## Current status
 
-**Prototype — Minecraft 1.21.11.**
+**Prototype — Minecraft 1.21.11. Version 0.1.1.**
 
 Implemented:
 - Fabric client initializer and module registry
@@ -16,10 +16,18 @@ Implemented:
   - **Coordinates** — displays player XYZ coordinates
   - **Armor HUD** — shows equipped armor and remaining durability
   - **Direction HUD** — displays the cardinal direction the player is facing
+- Coordinates and Direction HUD now use separate vertical positions
+- **Santa Hat** cosmetic module with a native 3D hat model, toggleable in the Cosmetics category
 - English and Russian keybinding translations
 - HUD rendering registered through Fabric's HUD element API
 
-HUD modules are disabled by default and can be toggled in the menu.
+HUD modules and cosmetics are disabled by default and can be toggled in the menu.
+
+## Version 0.1.1
+
+- Bumped the project version to **0.1.1**
+- Added the Santa Hat cosmetic toggle and player-model renderer
+- Fixed the vertical overlap between Coordinates and Direction HUD
 
 ## Build and testing
 
@@ -28,20 +36,19 @@ HUD modules are disabled by default and can be toggled in the menu.
 - Java target: 21
 - Build system: Gradle + Fabric Loom
 
-**Build verification:** The previous build completed successfully. A follow-up build is being triggered for the menu blur fix committed on 2026-12-13.
-
-**In-game testing:** not yet completed. A successful Gradle build confirms compilation and packaging, but does not by itself confirm runtime behavior in Minecraft.
+A successful Gradle build confirms compilation and packaging. It does not by itself confirm in-game rendering or runtime behavior; the new cosmetic still needs an in-game test.
 
 ## Installation
 
 1. Install Fabric Loader for Minecraft 1.21.11.
 2. Install the matching Fabric API version.
-3. Put the `oversight-visuals-0.1.0.jar` file into the Minecraft `mods` folder.
+3. Put `oversight-visuals-0.1.1.jar` into the Minecraft `mods` folder.
 4. Launch the Fabric profile.
 5. Press **Right Shift** to open or close the menu.
 
 ## Not implemented yet
 
+- Own distant-terrain LOD renderer (target: up to 128 chunks)
 - Draggable HUD editor and saved HUD positions
 - Per-module settings
 - Advanced ESP and other advanced visual modules
