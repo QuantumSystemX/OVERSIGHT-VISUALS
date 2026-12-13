@@ -119,7 +119,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.6.0v1",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.6.0v2",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -218,6 +218,8 @@ public final class ModuleMenuScreen extends Screen {
             case "low_health_alert"->"Предупреждение о здоровье";
             case "low_food_alert"->"Предупреждение о голоде";
             case "durability_alert"->"Предупреждение о прочности";
+            case "low_air_alert"->"Предупреждение о нехватке воздуха";
+            case "void_warning"->"Предупреждение о пустоте";
             case "santa_hat"->"Новогодняя шапка";
             case "oversight_cape"->"Плащ OVERSIGHT";
             case "golden_crown"->"Золотая корона";
@@ -267,6 +269,8 @@ public final class ModuleMenuScreen extends Screen {
             case "low_health_alert"->"Предупреждает, если здоровье опускается до 25 процентов";
             case "low_food_alert"->"Предупреждает, если уровень голода равен шести или ниже";
             case "durability_alert"->"Предупреждает, когда прочность экипированного предмета падает до 10 процентов";
+            case "low_air_alert"->"Предупреждает, когда под водой остаётся мало воздуха";
+            case "void_warning"->"Предупреждает, когда игрок приближается к нижней границе мира";
             case "santa_hat"->"Добавляет новогоднюю шапку моделям игроков";
             case "oversight_cape"->"Добавляет фирменный фиолетовый плащ";
             case "golden_crown"->"Добавляет золотую корону моделям игроков";
