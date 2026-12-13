@@ -94,7 +94,7 @@ public final class HudFeatureRenderer {
         if (enabled("coordinates")) {
             String position = String.format(
                     Locale.ROOT,
-                    (ClientSettings.russian() ? "XYZ: %d %d %d" : "XYZ: %d %d %d"),
+                    (ClientSettings.russian() ? "Координаты: %d %d %d" : "XYZ: %d %d %d"),
                     client.player.getBlockX(),
                     client.player.getBlockY(),
                     client.player.getBlockZ()
