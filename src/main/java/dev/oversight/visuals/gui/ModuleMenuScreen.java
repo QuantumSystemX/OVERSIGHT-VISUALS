@@ -6,6 +6,7 @@ import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -306,7 +307,9 @@ public final class ModuleMenuScreen extends Screen {
         if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
         return super.mouseReleased(event);
     }
-    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
+    @Override public boolean keyPressed(KeyEvent event){
+        int keyCode=event.key();
+        int modifiers=event.modifiers();
         if((modifiers&GLFW.GLFW_MOD_CONTROL)!=0){
             if(keyCode==GLFW.GLFW_KEY_0||keyCode==GLFW.GLFW_KEY_KP_0){
                 ClientSettings.resetInterfaceScale();clamp();return true;
@@ -318,7 +321,7 @@ public final class ModuleMenuScreen extends Screen {
                 ClientSettings.increaseInterfaceScale();clamp();return true;
             }
         }
-        return super.keyPressed(keyCode,scanCode,modifiers);
+        return super.keyPressed(event);
     }
     @Override public boolean isPauseScreen(){return false;}
 }
