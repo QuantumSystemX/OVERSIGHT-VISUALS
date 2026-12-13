@@ -16,6 +16,8 @@ public final class HudFeatureRenderer {
     private static final int WHITE = 0xFFF2EEFA;
     private static final int MUTED = 0xFFBBAFCB;
     private static final int ACCENT = 0xFFB477FF;
+    private static final int KEY_IDLE = 0xCC171521;
+    private static final int KEY_PRESSED = 0xFF7040B8;
 
     private HudFeatureRenderer() {
     }
@@ -26,6 +28,27 @@ public final class HudFeatureRenderer {
                 Identifier.fromNamespaceAndPath(OversightVisualsClient.MOD_ID, "module_hud"),
                 HudFeatureRenderer::render
         );
+
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanillaCrosshair -> (graphics, tickCounter) -> {
+            if (!enabled("custom_crosshair")) {
+                vanillaCrosshair.render(graphics, tickCounter);
+                return;
+            }
+
+            Minecraft client = Minecraft.getInstance();
+            if (client.player == null || client.options.hideGui) {
+                return;
+            }
+
+            int centerX = client.getWindow().getGuiScaledWidth() / 2;
+            int centerY = client.getWindow().getGuiScaledHeight() / 2;
+            int color = 0xFFE6B7FF;
+            graphics.fill(centerX - 1, centerY - 5, centerX + 1, centerY - 2, color);
+            graphics.fill(centerX - 1, centerY + 2, centerX + 1, centerY + 5, color);
+            graphics.fill(centerX - 5, centerY - 1, centerX - 2, centerY + 1, color);
+            graphics.fill(centerX + 2, centerY - 1, centerX + 5, centerY + 1, color);
+            graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFF6D3DAA);
+        });
     }
 
     private static void render(GuiGraphics graphics, net.minecraft.client.DeltaTracker tickCounter) {
@@ -61,7 +84,6 @@ public final class HudFeatureRenderer {
         if (enabled("direction_hud")) {
             graphics.drawString(client.font, "Facing: " + getDirection(client.player.getYRot()),
                     8, y, ACCENT, true);
-            y += client.font.lineHeight + 3;
         }
 
         if (enabled("armor_hud")) {
@@ -89,6 +111,42 @@ public final class HudFeatureRenderer {
                 armorY += 20;
             }
         }
+
+        if (enabled("keystrokes")) {
+            renderKeystrokes(graphics, client);
+        }
+    }
+
+    private static void renderKeystrokes(GuiGraphics graphics, Minecraft client) {
+        int left = 8;
+        int top = client.getWindow().getGuiScaledHeight() - 91;
+        int gap = 2;
+        int keySize = 20;
+
+        drawKey(graphics, client, "W", left + keySize + gap, top,
+                keySize, keySize, client.options.keyUp.isDown());
+        drawKey(graphics, client, "A", left, top + keySize + gap,
+                keySize, keySize, client.options.keyLeft.isDown());
+        drawKey(graphics, client, "S", left + keySize + gap, top + keySize + gap,
+                keySize, keySize, client.options.keyDown.isDown());
+        drawKey(graphics, client, "D", left + (keySize + gap) * 2, top + keySize + gap,
+                keySize, keySize, client.options.keyRight.isDown());
+        drawKey(graphics, client, "SPACE", left, top + (keySize + gap) * 2,
+                keySize * 3 + gap * 2, 14, client.options.keyJump.isDown());
+        drawKey(graphics, client, "SHIFT", left, top + (keySize + gap) * 2 + 16,
+                31, 14, client.options.keyShift.isDown());
+        drawKey(graphics, client, "SPRINT", left + 33, top + (keySize + gap) * 2 + 16,
+                33, 14, client.options.keySprint.isDown());
+    }
+
+    private static void drawKey(GuiGraphics graphics, Minecraft client, String label,
+                                int x, int y, int width, int height, boolean pressed) {
+        graphics.fill(x, y, x + width, y + height, pressed ? KEY_PRESSED : KEY_IDLE);
+        graphics.fill(x, y, x + width, y + 1, pressed ? 0xFFFFD8FF : 0xFF494052);
+        int textColor = pressed ? 0xFFFFFFFF : MUTED;
+        graphics.drawString(client.font, label,
+                x + (width - client.font.width(label)) / 2,
+                y + (height - 8) / 2, textColor, false);
     }
 
     private static String getDirection(float yaw) {
