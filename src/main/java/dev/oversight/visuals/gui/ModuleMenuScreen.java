@@ -127,7 +127,7 @@ public final class ModuleMenuScreen extends Screen {
         }
 
         graphics.drawString(font, "RIGHT SHIFT  ·  CLOSE", left + 16, bottom - 18, MUTED, false);
-        graphics.drawString(font, "v0.1.41", right - 48, bottom - 18, MUTED, false);
+        graphics.drawString(font, "v0.1.5", right - 48, bottom - 18, MUTED, false);
         // Render the search widget directly. Screen.render() also renders the background,
         // which invokes Minecraft's blur pipeline and can throw when another blur already
         // ran during the same frame on 1.21.11.
