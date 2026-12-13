@@ -18,7 +18,7 @@ public final class ModuleMenuScreen extends Screen {
     private static final int W=400,H=500,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
-    private boolean settings,dragging;
+    private boolean settings,dragging,dotSettingsOpen;
     private int scrollOffset;
     private int left,top;
     private double offsetX,offsetY;
@@ -102,8 +102,10 @@ public final class ModuleMenuScreen extends Screen {
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
                 g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
                 g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);
+                if(m.getId().equals("dot_crosshair"))g.drawString(font,dotSettingsOpen?"▼":"▾",right-34,y+5,ACCENT,false);
             }
             g.disableScissor();
+            if(dotSettingsOpen && category==Category.VISUALS)renderDotCrosshairSettings(g,x);
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
             else if(list.size()>rows){
                 int trackTop=listTop-2,trackBottom=bottom-30,trackHeight=trackBottom-trackTop;
@@ -119,7 +121,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.6.0v3",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.6.1",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -164,6 +166,33 @@ public final class ModuleMenuScreen extends Screen {
         scaleButton(g,x+48,top+468,"+");
         scaleButton(g,x+92,top+468,"100%");
     }
+    private void renderDotCrosshairSettings(GuiGraphics g,int x) {
+        int y=top+119;
+        int w=rightEdge()-x-8;
+        g.fill(x-5,y,x+w,y+104,0xFF171520);
+        g.fill(x-5,y,x+w,y+2,ACCENT);
+        g.drawString(font,tr("НАСТРОЙКИ ТОЧКИ","DOT SETTINGS"),x,y+8,TEXT,false);
+        setting(g,x,y+25,tr("Скругление: ","Roundness: ")+dotRadiusName(ClientSettings.dotCrosshairRadius()));
+        setting(g,x,y+44,tr("Цвет: ","Color: ")+dotColorName(ClientSettings.dotCrosshairColor()));
+        g.fill(x+font.width(tr("Цвет: ","Color: "))+font.width(dotColorName(ClientSettings.dotCrosshairColor()))+8,y+46,
+                x+font.width(tr("Цвет: ","Color: "))+font.width(dotColorName(ClientSettings.dotCrosshairColor()))+23,y+58,
+                ClientSettings.dotCrosshairColor());
+        setting(g,x,y+63,tr("Градиент: ","Gradient: ")+(ClientSettings.dotCrosshairGradient()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF")));
+        setting(g,x,y+82,tr("Радужная пульсация: ","Rainbow pulse: ")+(ClientSettings.dotCrosshairRainbowPulse()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF")));
+    }
+    private int rightEdge(){return left+W;}
+    private String dotRadiusName(int value){return switch(value){case 1->tr("Мягкое","Soft");case 2->tr("Круглое","Rounded");case 3->tr("Круг","Circle");default->tr("Квадрат","Square");};}
+    private String dotColorName(int color){
+        if(color==0xFFE6B7FF)return tr("Фиолетовый","Violet");
+        if(color==0xFF55D6FF)return tr("Голубой","Cyan");
+        if(color==0xFFFF72B6)return tr("Розовый","Pink");
+        if(color==0xFF7CFF9B)return tr("Зелёный","Green");
+        if(color==0xFFFFC45C)return tr("Оранжевый","Orange");
+        if(color==0xFFFFFFFF)return tr("Белый","White");
+        if(color==0xFFFF5555)return tr("Красный","Red");
+        return tr("Цвет","Color");
+    }
+
     private String panelStyleName(int style){return switch(style){case 1->tr("Сплошной","Solid");case 2->tr("Минимализм","Minimal");default->tr("Стекло","Glass");};}
     private String styleName(int style){return switch(style){case 1->tr("Радуга","Rainbow");case 2->tr("Пульсация","Pulse");case 3->tr("Затухание","Fade");default->tr("Линия","Line");};}
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
@@ -315,11 +344,22 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
+        if(e.button()==0 && !settings && dotSettingsOpen && category==Category.VISUALS) {
+            int panelX=left+134,panelY=top+119;
+            if(mx>=panelX-5 && mx<=left+W-8 && my>=panelY && my<=panelY+104) {
+                if(my>=panelY+22 && my<panelY+42)ClientSettings.cycleDotCrosshairRadius();
+                else if(my>=panelY+42 && my<panelY+61)ClientSettings.cycleDotCrosshairColor();
+                else if(my>=panelY+61 && my<panelY+81)ClientSettings.toggleDotCrosshairGradient();
+                else if(my>=panelY+81 && my<=panelY+104)ClientSettings.toggleDotCrosshairRainbowPulse();
+                return true;
+            }
+            dotSettingsOpen=false;
+        }
         if(e.button()==0){
             if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42){dragging=true;offsetX=mx-left;offsetY=my-top;return true;}
             int cy=top+55;
             for(Category c:Category.values()){
-                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;scrollOffset=0;if(search!=null)search.setValue("");return true;}
+                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;dotSettingsOpen=false;scrollOffset=0;if(search!=null)search.setValue("");return true;}
                 cy+=25;
             }
             int sy=cy+5;
@@ -355,7 +395,7 @@ public final class ModuleMenuScreen extends Screen {
                 if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
-                    if(row>=0&&row<rows&&index<list.size()){list.get(index).toggle();return true;}
+                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}selected.toggle();return true;}
                 }
             }
         }
