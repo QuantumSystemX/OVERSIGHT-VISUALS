@@ -118,7 +118,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.5.6",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.6.0",right-52,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popPose();
         if(search.visible)search.render(g,mx,my,delta);
@@ -177,6 +177,7 @@ public final class ModuleMenuScreen extends Screen {
             case "reduced_weather"->"Уменьшение погоды";
             case "no_entity_shadows"->"Отключение теней";
             case "hitbox_highlight"->"Подсветка границ существа";
+            case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
             case "auto_sprint"->"Автоматический бег";
             case "santa_hat"->"Новогодняя шапка";
@@ -220,6 +221,7 @@ public final class ModuleMenuScreen extends Screen {
             case "reduced_weather"->"Уменьшает область отображения погоды";
             case "no_entity_shadows"->"Отключает тени существ";
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
+            case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "santa_hat"->"Добавляет новогоднюю шапку моделям игроков";
