@@ -58,3 +58,15 @@ A successful Gradle build confirms compilation and packaging, not in-game runtim
 ## Compatibility
 
 Only Minecraft 1.21.11 is currently targeted. Minecraft 1.16.5 and other releases require separate compatibility work and testing. A version will only be marked supported after it builds and is tested against that version.
+
+
+## Version 0.6.0 — Pulse-inspired visual expansion
+
+This major update adds original client-side visual implementations inspired by the public PulseVisual feature set:
+- Pearl Tracer: tracks only ender pearls whose server-reported owner is the local player; bounded trail history is cleared when pearls disappear or the world changes.
+- Player Trails: upgraded from isolated particles to a bounded world-space line trail, rendered in third person.
+- China Hat: upgraded to a rotating wireframe cone above the local player in third person.
+- Existing hit particles, hit sound, HUD and menu settings remain part of OVERSIGHT.
+- Interface scale is adjustable from 75% to 125% and persisted in the client config.
+
+These are independent implementations, not copied PulseVisual source code. View Model, custom Swing, Fire overlay scaling, and the remaining PulseVisual modules are not included in this release.
