@@ -59,5 +59,12 @@ public final class ModuleManager {
                 "Displays equipped armor and remaining durability.",
                 Category.HUD
         ) { });
+
+        register(new Module(
+                "direction_hud",
+                "Direction HUD",
+                "Displays the cardinal direction you are facing.",
+                Category.HUD
+        ) { });
     }
 }
