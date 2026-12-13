@@ -59,9 +59,9 @@ public final class ModuleMenuScreen extends Screen {
         g.fill(0,0,width,height,(overlayAlpha<<24));
         float uiScale=ClientSettings.interfaceScale();
         int uiMouseX=(int)Math.round(toUiX(mx)),uiMouseY=(int)Math.round(toUiY(my));
-        g.pose().pushPose();
-        g.pose().translate(left*(1.0-uiScale),top*(1.0-uiScale),0);
-        g.pose().scale(uiScale,uiScale,1.0f);
+        g.pose().pushMatrix();
+        g.pose().translate((float)(left*(1.0-uiScale)),(float)(top*(1.0-uiScale)));
+        g.pose().scale(uiScale,uiScale);
         g.enableScissor(screenX(left),screenY(top),screenX(left+W),screenY(top+Math.max(1,(int)(H*openProgress))));
         int right=left+W,bottom=top+H;
         g.fill(left,top,right,bottom,ClientSettings.panelColor());
@@ -120,7 +120,7 @@ public final class ModuleMenuScreen extends Screen {
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
         g.drawString(font,"v0.6.0",right-52,bottom-17,MUTED,false);
         g.disableScissor();
-        g.pose().popPose();
+        g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
     }
 
