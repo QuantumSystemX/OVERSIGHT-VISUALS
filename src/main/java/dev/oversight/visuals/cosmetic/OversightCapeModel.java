@@ -42,11 +42,14 @@ public final class OversightCapeModel {
         float startX = -4.4F;
         float startY = 6.0F;
 
-        // Draw the word in normal left-to-right order on the outward (+Z) face.
+        // Mirror the complete inscription horizontally: reverse both letter order
+        // and each glyph's pixel columns. Cape geometry and its motion stay unchanged.
         for (int letter = 0; letter < LETTERS.length; letter++) {
+            int sourceLetter = LETTERS.length - 1 - letter;
             for (int row = 0; row < 7; row++) {
                 for (int column = 0; column < 4; column++) {
-                    if (LETTERS[letter][row].charAt(column) == '#') {
+                    int sourceColumn = 3 - column;
+                    if (LETTERS[sourceLetter][row].charAt(sourceColumn) == '#') {
                         float x = startX + letter * 1.0F + column * pixel;
                         float y = startY + row * pixel;
                         logo = logo.addBox(x, y, 1.06F, pixel, pixel, 0.06F);
