@@ -8,7 +8,12 @@ import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
 
 public final class CosmeticRenderer {
-    private static final ModelLayerLocation OVERSIGHT_CAPE_LAYER = new ModelLayerLocation(\n            Identifier.fromNamespaceAndPath(OversightVisualsClient.MOD_ID, "oversight_cape"),\n            "main"\n    );\n\n    private static final ModelLayerLocation SANTA_HAT_LAYER = new ModelLayerLocation(
+    private static final ModelLayerLocation OVERSIGHT_CAPE_LAYER = new ModelLayerLocation(
+            Identifier.fromNamespaceAndPath(OversightVisualsClient.MOD_ID, "oversight_cape"),
+            "main"
+    );
+
+    private static final ModelLayerLocation SANTA_HAT_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(OversightVisualsClient.MOD_ID, "santa_hat"),
             "main"
     );
@@ -17,11 +22,16 @@ public final class CosmeticRenderer {
     }
 
     public static void register() {
-        EntityModelLayerRegistry.registerModelLayer(SANTA_HAT_LAYER, SantaHatModel::createLayer);\n        EntityModelLayerRegistry.registerModelLayer(OVERSIGHT_CAPE_LAYER, OversightCapeModel::createLayer);
+        EntityModelLayerRegistry.registerModelLayer(SANTA_HAT_LAYER, SantaHatModel::createLayer);
+        EntityModelLayerRegistry.registerModelLayer(OVERSIGHT_CAPE_LAYER, OversightCapeModel::createLayer);
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
                 (entityType, entityRenderer, registrationHelper, context) -> {
-                    if (entityRenderer instanceof AvatarRenderer<?> avatarRenderer) {\n                        registrationHelper.register(new OversightCapeLayer(\n                                avatarRenderer,\n                                context.bakeLayer(OVERSIGHT_CAPE_LAYER)\n                        ));
+                    if (entityRenderer instanceof AvatarRenderer<?> avatarRenderer) {
+                        registrationHelper.register(new OversightCapeLayer(
+                                avatarRenderer,
+                                context.bakeLayer(OVERSIGHT_CAPE_LAYER)
+                        ));
                         registrationHelper.register(new SantaHatLayer(
                                 avatarRenderer,
                                 context.bakeLayer(SANTA_HAT_LAYER)
