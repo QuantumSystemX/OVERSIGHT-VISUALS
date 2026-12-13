@@ -16,6 +16,8 @@ public final class UtilityFeatureController {
     private static boolean healthWarned;
     private static boolean foodWarned;
     private static boolean durabilityWarned;
+    private static boolean airWarned;
+    private static boolean voidWarned;
     private static int jumpCooldown;
 
     private UtilityFeatureController() { }
@@ -111,6 +113,24 @@ public final class UtilityFeatureController {
                 durabilityWarned = true;
             } else if (!low) durabilityWarned = false;
         } else durabilityWarned = false;
+
+        if (enabled("low_air_alert")) {
+            if (player.isUnderWater() && player.getAirSupply() <= 60) {
+                if (!airWarned) {
+                    player.displayClientMessage(Component.literal("§b[OVERSIGHT] §fAir supply is low!"), true);
+                    airWarned = true;
+                }
+            } else airWarned = false;
+        } else airWarned = false;
+
+        if (enabled("void_warning")) {
+            boolean nearBottom = player.getY() <= client.level.getMinY() + 8.0
+                    && !player.isCreative() && !player.isSpectator();
+            if (nearBottom && !voidWarned) {
+                player.displayClientMessage(Component.literal("§c[OVERSIGHT] §fDanger: you are near the bottom of the world!"), true);
+                voidWarned = true;
+            } else if (!nearBottom) voidWarned = false;
+        } else voidWarned = false;
     }
 
     private static boolean isLowDurability(ItemStack stack) {
@@ -133,6 +153,8 @@ public final class UtilityFeatureController {
         healthWarned = false;
         foodWarned = false;
         durabilityWarned = false;
+        airWarned = false;
+        voidWarned = false;
         jumpCooldown = 0;
     }
 
