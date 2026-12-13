@@ -10,9 +10,6 @@
   },
   "license": "All-Rights-Reserved",
   "environment": "client",
-  "mixins": [
-    "oversight_visuals.mixins.json"
-  ],
   "entrypoints": {
     "client": [
       "dev.oversight.visuals.OversightVisualsClient"
