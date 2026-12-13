@@ -27,16 +27,21 @@ public final class ModuleMenuScreen extends Screen {
     private String tr(String ru,String en){return ClientSettings.russian()?ru:en;}
 
     @Override protected void init(){
-        left=ClientSettings.panelX()<0?(width-W)/2:ClientSettings.panelX();
-        top=ClientSettings.panelY()<0?(height-H)/2:ClientSettings.panelY();
+        float scale=ClientSettings.interfaceScale();
+        left=ClientSettings.panelX()<0?(width-Math.round(W*scale))/2:ClientSettings.panelX();
+        top=ClientSettings.panelY()<0?(height-Math.round(H*scale))/2:ClientSettings.panelY();
         clamp();
-        search=new EditBox(font,left+139,top+51,W-151,19,Component.literal("Search"));
+        search=new EditBox(font,left+Math.round(139*ClientSettings.interfaceScale()),top+Math.round(51*ClientSettings.interfaceScale()),Math.max(40,Math.round((W-151)*ClientSettings.interfaceScale())),Math.max(12,Math.round(19*ClientSettings.interfaceScale())),Component.literal("Search"));
         search.setHint(Component.literal(tr("Поиск...","Search...")));
         search.setMaxLength(48);
         addRenderableWidget(search);
     }
 
-    private void clamp(){left=Math.max(0,Math.min(left,Math.max(0,width-W)));top=Math.max(0,Math.min(top,Math.max(0,height-H)));}
+    private void clamp(){float s=ClientSettings.interfaceScale();left=Math.max(0,Math.min(left,Math.max(0,width-Math.round(W*s))));top=Math.max(0,Math.min(top,Math.max(0,height-Math.round(H*s))));}
+    private double toUiX(double x){return left+(x-left)/ClientSettings.interfaceScale();}
+    private double toUiY(double y){return top+(y-top)/ClientSettings.interfaceScale();}
+    private int screenX(int x){return Math.round(left+(x-left)*ClientSettings.interfaceScale());}
+    private int screenY(int y){return Math.round(top+(y-top)*ClientSettings.interfaceScale());}
     private List<Module> visibleModules(){
         String q=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
         return manager.getByCategory(category).stream().filter(m->q.isEmpty()
@@ -52,7 +57,12 @@ public final class ModuleMenuScreen extends Screen {
         float openProgress=(float)(1.0-Math.pow(1.0-Math.min(1.0,Math.max(0.0,raw)),3.0));
         int overlayAlpha=(int)(0x99*openProgress);
         g.fill(0,0,width,height,(overlayAlpha<<24));
-        g.enableScissor(left,top,left+W,top+Math.max(1,(int)(H*openProgress)));
+        float uiScale=ClientSettings.interfaceScale();
+        int uiMouseX=(int)Math.round(toUiX(mx)),uiMouseY=(int)Math.round(toUiY(my));
+        g.pose().pushPose();
+        g.pose().translate(left*(1.0-uiScale),top*(1.0-uiScale),0);
+        g.pose().scale(uiScale,uiScale,1.0f);
+        g.enableScissor(screenX(left),screenY(top),screenX(left+W),screenY(top+Math.max(1,(int)(H*openProgress))));
         int right=left+W,bottom=top+H;
         g.fill(left,top,right,bottom,ClientSettings.panelColor());
         g.fill(left,top,left+SIDE,bottom,0xF01B1B2A);
@@ -64,12 +74,12 @@ public final class ModuleMenuScreen extends Screen {
 
         int cy=top+55;
         for(Category c:Category.values()){
-            boolean active=!settings&&c==category,hover=mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22;
+            boolean active=!settings&&c==category,hover=uiMouseX>=left+7&&uiMouseX<=left+SIDE-7&&uiMouseY>=cy&&uiMouseY<=cy+22;
             if(active||hover)g.fill(left+7,cy,left+SIDE-7,cy+22,active?0xFF352447:0xFF292535);
             if(active)g.fill(left+7,cy,left+10,cy+22,ACCENT);
             g.drawString(font,categoryName(c),left+17,cy+7,active?TEXT:MUTED,false);cy+=25;
         }
-        int sy=cy+5;boolean sh=mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23;
+        int sy=cy+5;boolean sh=uiMouseX>=left+7&&uiMouseX<=left+SIDE-7&&uiMouseY>=sy&&uiMouseY<=sy+23;
         if(settings||sh)g.fill(left+7,sy,left+SIDE-7,sy+23,settings?0xFF352447:0xFF292535);
         if(settings)g.fill(left+7,sy,left+10,sy+23,ACCENT);
         g.drawString(font,tr("Настройки","Settings"),left+17,sy+7,settings?TEXT:MUTED,false);
@@ -83,7 +93,7 @@ public final class ModuleMenuScreen extends Screen {
             int rows=visibleRows();
             scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
             int listTop=top+79;
-            g.enableScissor(left+132,listTop-5,right-10,bottom-26);
+            g.enableScissor(screenX(left+132),screenY(listTop-5),screenX(right-10),screenY(bottom-26));
             for(int i=scrollOffset;i<Math.min(list.size(),scrollOffset+rows);i++){
                 Module m=list.get(i);
                 int y=listTop+(i-scrollOffset)*31;
@@ -104,12 +114,14 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
         search.visible=!settings;
-        search.setX(left+139);
-        search.setY(top+51);
-        if(search.visible)search.render(g,mx,my,delta);
+        search.setX(left+Math.round(139*uiScale));
+        search.setY(top+Math.round(51*uiScale));
+        search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
         g.drawString(font,"v0.5.5",right-52,bottom-17,MUTED,false);
         g.disableScissor();
+        g.pose().popPose();
+        if(search.visible)search.render(g,mx,my,delta);
     }
 
     private void renderSettings(GuiGraphics g,int x){
@@ -125,6 +137,7 @@ public final class ModuleMenuScreen extends Screen {
         setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
         setting(g,x,top+279,tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
         setting(g,x,top+298,tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
+        setting(g,x,top+317,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%");
     }
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
 
@@ -221,6 +234,7 @@ public final class ModuleMenuScreen extends Screen {
     private int visibleRows(){return Math.max(1,(H-79-30)/31);}
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
+        mouseX=toUiX(mouseX);mouseY=toUiY(mouseY);
         if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+74&&mouseY<=top+H-26){
             List<Module> list=visibleModules();
             int max=Math.max(0,list.size()-visibleRows());
@@ -232,7 +246,7 @@ public final class ModuleMenuScreen extends Screen {
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
-        double mx=e.x(),my=e.y();
+        double mx=toUiX(e.x()),my=toUiY(e.y());
         if(e.button()==0){
             if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42){dragging=true;offsetX=mx-left;offsetY=my-top;return true;}
             int cy=top+55;
@@ -249,6 +263,7 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
                 if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationIntensity();return true;}
+                if(my>=top+313&&my<=top+336){ClientSettings.cycleInterfaceScale();clamp();return true;}
             }else if(!settings){
                 List<Module> list=visibleModules();
                 int rows=visibleRows();
@@ -264,8 +279,8 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(dragging&&event.button()==0){left=(int)Math.round(event.x()-offsetX);top=(int)Math.round(event.y()-offsetY);clamp();
-            if(search!=null){search.setX(left+139);search.setY(top+51);}
+        if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
+            if(search!=null){float s=ClientSettings.interfaceScale();search.setX(left+Math.round(139*s));search.setY(top+Math.round(51*s));search.setWidth(Math.max(40,Math.round((W-151)*s)));}
             return true;}
         return super.mouseDragged(event,dx,dy);
     }
