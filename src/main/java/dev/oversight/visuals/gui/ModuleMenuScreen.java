@@ -57,8 +57,6 @@ public final class ModuleMenuScreen extends Screen {
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         double raw=(System.currentTimeMillis()-openedAt)/220.0;
         float openProgress=(float)(1.0-Math.pow(1.0-Math.min(1.0,Math.max(0.0,raw)),3.0));
-        int overlayAlpha=(int)(0x99*openProgress);
-        g.fill(0,0,width,height,(overlayAlpha<<24));
         float uiScale=ClientSettings.interfaceScale();
         int uiMouseX=(int)Math.round(toUiX(mx)),uiMouseY=(int)Math.round(toUiY(my));
         g.pose().pushMatrix();
