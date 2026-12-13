@@ -12,6 +12,7 @@ import dev.oversight.visuals.render.HitboxRenderer;
 import dev.oversight.visuals.utility.UtilityFeatureController;
 import dev.oversight.visuals.utility.RenderFeatureController;
 import dev.oversight.visuals.utility.AnimationFeatureController;
+import dev.oversight.visuals.utility.PulseVisualPortRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
