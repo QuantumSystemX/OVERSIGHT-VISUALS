@@ -1,5 +1,6 @@
 package dev.oversight.visuals.gui;
 
+import dev.oversight.visuals.ClientSettings;
 import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
@@ -8,161 +9,194 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-
 import java.util.List;
 import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int PANEL_WIDTH = 430;
-    private static final int PANEL_HEIGHT = 430;
-    private static final int BACKGROUND = 0xF0141420;
-    private static final int SIDEBAR = 0xF01B1B2A;
-    private static final int ACCENT = 0xFF9B5CFF;
-    private static final int TEXT = 0xFFF2EEFA;
-    private static final int MUTED = 0xFFAAA4B8;
-    private static final int VISIBLE_MODULES = 8;
+    private static final int W=400, H=420, SIDE=124, ACCENT=0xFF9B5CFF;
+    private static final int TEXT=0xFFF2EEFA, MUTED=0xFFAAA4B8;
+    private final ModuleManager manager;
+    private Category category=Category.VISUALS;
+    private boolean settings, dragging;
+    private int left, top;
+    private double offsetX, offsetY;
+    private EditBox search;
 
-    private final ModuleManager moduleManager;
-    private Category selectedCategory = Category.VISUALS;
-    private int panelLeft;
-    private int panelTop;
-    private EditBox searchBox;
-
-    public ModuleMenuScreen(ModuleManager moduleManager) {
+    public ModuleMenuScreen(ModuleManager manager) {
         super(Component.literal("OVERSIGHT VISUALS"));
-        this.moduleManager = moduleManager;
+        this.manager=manager;
     }
 
-    @Override
-    protected void init() {
-        panelLeft = (width - PANEL_WIDTH) / 2;
-        panelTop = (height - PANEL_HEIGHT) / 2;
+    private String tr(String ru,String en) { return ClientSettings.russian()?ru:en; }
 
-        searchBox = new EditBox(font, panelLeft + 151, panelTop + 51, 263, 20,
-                Component.literal("Search modules"));
-        searchBox.setHint(Component.literal("Search modules..."));
-        searchBox.setMaxLength(48);
-        addRenderableWidget(searchBox);
+    @Override protected void init() {
+        left=ClientSettings.panelX()<0?(width-W)/2:ClientSettings.panelX();
+        top=ClientSettings.panelY()<0?(height-H)/2:ClientSettings.panelY();
+        clamp();
+        search=new EditBox(font,left+139,top+51,245,19,Component.literal("Search"));
+        search.setHint(Component.literal(tr("Поиск...","Search...")));
+        search.setMaxLength(48);
+        addRenderableWidget(search);
     }
 
-    private List<Module> getVisibleModules() {
-        String query = searchBox == null ? "" : searchBox.getValue()
-                .trim().toLowerCase(Locale.ROOT);
-        return moduleManager.getByCategory(selectedCategory).stream()
-                .filter(module -> query.isEmpty()
-                        || module.getName().toLowerCase(Locale.ROOT).contains(query)
-                        || module.getDescription().toLowerCase(Locale.ROOT).contains(query)
-                        || module.getId().toLowerCase(Locale.ROOT).contains(query))
-                .toList();
+    private void clamp() {
+        left=Math.max(0,Math.min(left,Math.max(0,width-W)));
+        top=Math.max(0,Math.min(top,Math.max(0,height-H)));
     }
 
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, width, height, 0x99000000);
+    private List<Module> visibleModules() {
+        String q=search==null?"":search.getValue().trim().toLowerCase(Locale.ROOT);
+        return manager.getByCategory(category).stream().filter(m->q.isEmpty()
+                ||m.getName().toLowerCase(Locale.ROOT).contains(q)
+                ||m.getDescription().toLowerCase(Locale.ROOT).contains(q)
+                ||m.getId().contains(q)).toList();
+    }
 
-        int left = panelLeft;
-        int top = panelTop;
-        int right = left + PANEL_WIDTH;
-        int bottom = top + PANEL_HEIGHT;
+    @Override public void render(GuiGraphics g,int mx,int my,float delta) {
+        g.fill(0,0,width,height,0x99000000);
+        int right=left+W,bottom=top+H;
+        g.fill(left,top,right,bottom,ClientSettings.panelColor());
+        g.fill(left,top,left+SIDE,bottom,0xF01B1B2A);
+        g.fill(left,top,right,top+3,ACCENT);
+        g.fill(left,top+42,right,top+43,0x553F3A50);
+        g.drawString(font,"OVERSIGHT",left+14,top+12,TEXT,false);
+        g.drawString(font,"VISUALS / CLIENT",left+14,top+26,MUTED,false);
+        g.drawString(font,tr("ПЕРЕТАСКИВАЙ ЗДЕСЬ","DRAG HERE"),left+264,top+17,MUTED,false);
 
-        graphics.fill(left, top, right, bottom, BACKGROUND);
-        graphics.fill(left, top, left + 132, bottom, SIDEBAR);
-        graphics.fill(left, top, right, top + 3, ACCENT);
-
-        graphics.drawString(font, "OVERSIGHT", left + 16, top + 15, TEXT, false);
-        graphics.drawString(font, "VISUALS  /  CLIENT", left + 16, top + 29, MUTED, false);
-
-        int categoryY = top + 57;
-        for (Category category : Category.values()) {
-            int rowTop = categoryY;
-            int rowBottom = rowTop + 23;
-            boolean selected = category == selectedCategory;
-            boolean hovered = mouseX >= left + 9 && mouseX <= left + 123
-                    && mouseY >= rowTop && mouseY <= rowBottom;
-
-            if (selected) {
-                graphics.fill(left + 8, rowTop, left + 124, rowBottom, 0xFF352447);
-                graphics.fill(left + 8, rowTop, left + 11, rowBottom, ACCENT);
-            } else if (hovered) {
-                graphics.fill(left + 8, rowTop, left + 124, rowBottom, 0xFF292535);
-            }
-
-            graphics.drawString(font, category.getDisplayName(), left + 19, rowTop + 7,
-                    selected ? TEXT : MUTED, false);
-            categoryY += 26;
+        int cy=top+55;
+        for(Category c:Category.values()) {
+            boolean active=!settings&&c==category;
+            boolean hover=mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22;
+            if(active||hover) g.fill(left+7,cy,left+SIDE-7,cy+22,active?0xFF352447:0xFF292535);
+            if(active) g.fill(left+7,cy,left+10,cy+22,ACCENT);
+            g.drawString(font,categoryName(c),left+17,cy+7,active?TEXT:MUTED,false);
+            cy+=25;
         }
+        int sy=cy+5;
+        boolean sh=mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23;
+        if(settings||sh) g.fill(left+7,sy,left+SIDE-7,sy+23,settings?0xFF352447:0xFF292535);
+        if(settings) g.fill(left+7,sy,left+10,sy+23,ACCENT);
+        g.drawString(font,tr("Настройки","Settings"),left+17,sy+7,settings?TEXT:MUTED,false);
 
-        int contentLeft = left + 151;
-        graphics.drawString(font, selectedCategory.getDisplayName(), contentLeft, top + 20, TEXT, false);
-        graphics.drawString(font, "MODULES", contentLeft, top + 37, MUTED, false);
-
-        List<Module> modules = getVisibleModules();
-        if (modules.isEmpty()) {
-            String message = searchBox != null && !searchBox.getValue().isBlank()
-                    ? "No modules match your search."
-                    : "No modules in this category yet.";
-            graphics.drawString(font, message, contentLeft, top + 91, MUTED, false);
-        } else {
-            int moduleY = top + 82;
-            int visibleCount = Math.min(modules.size(), VISIBLE_MODULES);
-            for (int i = 0; i < visibleCount; i++) {
-                Module module = modules.get(i);
-                int rowRight = right - 16;
-                graphics.fill(contentLeft - 7, moduleY - 5, rowRight, moduleY + 25, 0xFF242331);
-                graphics.drawString(font, module.getName(), contentLeft, moduleY + 2, TEXT, false);
-                String state = module.isEnabled() ? "ON" : "OFF";
-                int stateColor = module.isEnabled() ? ACCENT : MUTED;
-                graphics.drawString(font, state, rowRight - 28, moduleY + 2, stateColor, false);
-                if (!module.getDescription().isBlank()) {
-                    graphics.drawString(font, module.getDescription(), contentLeft, moduleY + 14, MUTED, false);
-                }
-                moduleY += 36;
+        int x=left+139;
+        if(settings) renderSettings(g,x);
+        else {
+            g.drawString(font,categoryName(category),x,top+18,TEXT,false);
+            g.drawString(font,tr("МОДУЛИ","MODULES"),x,top+34,MUTED,false);
+            List<Module> list=visibleModules();
+            int y=top+79;
+            for(int i=0;i<Math.min(8,list.size());i++) {
+                Module m=list.get(i);
+                g.fill(x-6,y-4,right-13,y+25,0xFF242331);
+                g.drawString(font,moduleName(m),x,y+1,TEXT,false);
+                g.drawString(font,m.isEnabled()?"ON":"OFF",right-40,y+1,m.isEnabled()?ACCENT:MUTED,false);
+                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);
+                y+=34;
             }
-            if (modules.size() > visibleCount) {
-                graphics.drawString(font, "+" + (modules.size() - visibleCount) + " more",
-                        contentLeft, top + PANEL_HEIGHT - 37, MUTED, false);
+            if(list.isEmpty()) g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
+            if(list.size()>8) g.drawString(font,"+"+(list.size()-8)+" more",x,bottom-34,MUTED,false);
+        }
+        search.visible=!settings;
+        if(search.visible) search.render(g,mx,my,delta);
+        g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.0",right-48,bottom-17,MUTED,false);
+    }
+
+    private void renderSettings(GuiGraphics g,int x) {
+        g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),x,top+18,TEXT,false);
+        g.drawString(font,tr("Язык интерфейса","Interface language"),x,top+65,TEXT,false);
+        setting(g,x,top+81,tr("Переключить язык","Switch language")+" ["+ClientSettings.language().toUpperCase(Locale.ROOT)+"]");
+        g.drawString(font,tr("Цвет панели","Panel color"),x,top+128,TEXT,false);
+        setting(g,x,top+144,tr("Следующий цвет панели","Next panel color"));
+        g.fill(x,top+167,x+24,top+183,ClientSettings.panelColor());
+        g.drawString(font,tr("Цвет ватермарка","Watermark color"),x,top+205,TEXT,false);
+        setting(g,x,top+221,tr("Следующий цвет ватермарка","Next watermark color"));
+        g.fill(x,top+244,x+24,top+260,ClientSettings.watermarkColor());
+        g.drawString(font,tr("Положение панели сохраняется.","Panel position is saved."),x,top+293,MUTED,false);
+        g.drawString(font,tr("Перетаскивай за верхнюю область.","Drag using the top header."),x,top+308,MUTED,false);
+    }
+
+    private void setting(GuiGraphics g,int x,int y,String label) {
+        g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);
+        g.drawString(font,label,x,y+2,TEXT,false);
+    }
+
+    private String categoryName(Category c) {
+        if(!ClientSettings.russian()) return c.getDisplayName();
+        return switch(c) {
+            case VISUALS -> "Визуализация"; case HUD -> "Интерфейс";
+            case ANIMATIONS -> "Анимации"; case RENDER -> "Рендер";
+            case UTILITY -> "Утилиты"; case COSMETIC -> "Косметика"; case SERVER -> "Сервер";
+        };
+    }
+
+    private String moduleName(Module m) {
+        if(!ClientSettings.russian()) return m.getName();
+        return switch(m.getId()) {
+            case "watermark" -> "Ватермарк"; case "custom_crosshair" -> "Свой прицел";
+            case "dot_crosshair" -> "Точечный прицел"; case "fps_counter" -> "Счётчик FPS";
+            case "coordinates" -> "Координаты"; case "armor_hud" -> "Броня";
+            case "direction_hud" -> "Направление"; case "keystrokes" -> "Клавиши";
+            case "ping_display" -> "Пинг"; case "biome_display" -> "Биом";
+            case "local_clock" -> "Часы"; case "pulse_watermark" -> "Пульсация ватермарка";
+            case "rainbow_crosshair" -> "Радужный прицел"; case "reduced_weather" -> "Меньше погоды";
+            case "no_entity_shadows" -> "Без теней"; case "auto_sprint" -> "Автобег";
+            case "santa_hat" -> "Шапка Санты"; case "oversight_cape" -> "Плащ OVERSIGHT";
+            case "golden_crown" -> "Золотая корона"; case "server_info" -> "Информация о сервере";
+            default -> m.getName();
+        };
+    }
+
+    private String moduleDescription(Module m) {
+        if(!ClientSettings.russian()) return m.getDescription();
+        return switch(m.getId()) {
+            case "fps_counter" -> "Показывает частоту кадров";
+            case "coordinates" -> "Показывает координаты XYZ";
+            case "ping_display" -> "Задержка до сервера в миллисекундах";
+            case "auto_sprint" -> "Автоматический бег вперёд";
+            default -> m.getDescription();
+        };
+    }
+
+    @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick) {
+        double mx=e.x(),my=e.y();
+        if(e.button()==0) {
+            if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42) {
+                dragging=true; offsetX=mx-left; offsetY=my-top; return true;
+            }
+            int cy=top+55;
+            for(Category c:Category.values()) {
+                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22) {
+                    category=c;settings=false;if(search!=null)search.setValue("");return true;
+                }
+                cy+=25;
+            }
+            int sy=cy+5;
+            if(mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23){settings=true;return true;}
+            if(settings&&mx>=left+134&&mx<=left+W-10) {
+                if(my>=top+77&&my<=top+103){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
+                if(my>=top+140&&my<=top+166){ClientSettings.cyclePanelColor();return true;}
+                if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
+            } else if(!settings) {
+                int y=top+79;List<Module> list=visibleModules();
+                for(int i=0;i<Math.min(8,list.size());i++) {
+                    if(mx>=left+133&&mx<=left+W-13&&my>=y-4&&my<=y+25){list.get(i).toggle();return true;}
+                    y+=34;
+                }
             }
         }
-
-        graphics.drawString(font, "RIGHT SHIFT  ·  CLOSE", left + 16, bottom - 18, MUTED, false);
-        graphics.drawString(font, "v0.1.6", right - 48, bottom - 18, MUTED, false);
-        searchBox.render(graphics, mouseX, mouseY, delta);
+        return super.mouseClicked(e,doubleClick);
     }
 
-    @Override
-    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
-        if (event.button() == 0) {
-            int categoryY = panelTop + 57;
-            for (Category category : Category.values()) {
-                if (mouseX >= panelLeft + 8 && mouseX <= panelLeft + 124
-                        && mouseY >= categoryY && mouseY <= categoryY + 23) {
-                    selectedCategory = category;
-                    return true;
-                }
-                categoryY += 26;
-            }
-
-            int contentLeft = panelLeft + 151;
-            int moduleY = panelTop + 82;
-            List<Module> modules = getVisibleModules();
-            for (int i = 0; i < Math.min(modules.size(), VISIBLE_MODULES); i++) {
-                Module module = modules.get(i);
-                if (mouseX >= contentLeft - 7 && mouseX <= panelLeft + PANEL_WIDTH - 16
-                        && mouseY >= moduleY - 5 && mouseY <= moduleY + 25) {
-                    module.toggle();
-                    return true;
-                }
-                moduleY += 36;
-            }
-        }
-
-        return super.mouseClicked(event, doubleClick);
+    @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy) {
+        if(dragging&&button==0){left=(int)Math.round(mx-offsetX);top=(int)Math.round(my-offsetY);clamp();ClientSettings.setPanelPosition(left,top);return true;}
+        return super.mouseDragged(mx,my,button,dx,dy);
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
+    @Override public boolean mouseReleased(double mx,double my,int button) {
+        if(button==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
+        return super.mouseReleased(mx,my,button);
     }
+
+    @Override public boolean isPauseScreen(){return false;}
 }
