@@ -50,7 +50,7 @@ public final class UtilityFeatureController {
         if (enabled("auto_tool")) {
             if (client.options.keyAttack.isDown() && client.hitResult instanceof BlockHitResult hit) {
                 BlockState state = client.level.getBlockState(hit.getBlockPos());
-                int bestSlot = player.getInventory().selected;
+                int bestSlot = player.getInventory().getSelectedSlot();
                 float bestSpeed = player.getInventory().getItem(bestSlot).getDestroySpeed(state);
                 for (int slot = 0; slot < 9; slot++) {
                     ItemStack stack = player.getInventory().getItem(slot);
@@ -107,7 +107,7 @@ public final class UtilityFeatureController {
             ItemStack offHand = player.getOffhandItem();
             low |= isLowDurability(mainHand);
             low |= isLowDurability(offHand);
-            for (ItemStack armor : player.getArmorSlots()) low |= isLowDurability(armor);
+            for (int armorSlot = 0; armorSlot < 4; armorSlot++) low |= isLowDurability(player.getInventory().getArmor(armorSlot));
             if (low && !durabilityWarned) {
                 player.displayClientMessage(Component.literal("§c[OVERSIGHT] §fAn equipped item is almost broken!"), true);
                 durabilityWarned = true;
