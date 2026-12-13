@@ -126,7 +126,8 @@ public final class ModuleMenuScreen extends Screen {
             case "golden_crown"->"Золотая корона";case "server_info"->"Информация о сервере";
             case "hit_color"->"Цвет при попадании";case "hit_particles"->"Частицы при попадании";
             case "hit_sound"->"Звук попадания";case "hit_marker"->"Маркер попадания";case "target_hud"->"Интерфейс цели";
-            case "hitbox_highlight"->"Подсветка хитбокса";case "player_trails"->"След игрока";case "china_hat"->"Китайская шляпа";\n            case "fps_boost"->"Буст FPS";
+            case "hitbox_highlight"->"Подсветка хитбокса";case "player_trails"->"След игрока";case "china_hat"->"Китайская шляпа";
+            case "fps_boost"->"Буст FPS";
             default->m.getName();
         };
     }
