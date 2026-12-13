@@ -2,6 +2,7 @@ package dev.oversight.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.oversight.visuals.gui.ModuleMenuScreen;
+import dev.oversight.visuals.hud.HudFeatureRenderer;
 import dev.oversight.visuals.module.ModuleManager;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,6 +20,8 @@ public final class OversightVisualsClient implements ClientModInitializer {
     public void onInitializeClient() {
         moduleManager = new ModuleManager();
         moduleManager.registerDefaults();
+
+        HudFeatureRenderer.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
