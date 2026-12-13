@@ -107,7 +107,7 @@ public final class UtilityFeatureController {
             ItemStack offHand = player.getOffhandItem();
             low |= isLowDurability(mainHand);
             low |= isLowDurability(offHand);
-            for (int armorSlot = 0; armorSlot < 4; armorSlot++) low |= isLowDurability(player.getInventory().getArmor(armorSlot));
+            for (int armorSlot = 0; armorSlot < 4; armorSlot++) low |= isLowDurability(player.getInventory().getItem(36 + armorSlot));
             if (low && !durabilityWarned) {
                 player.displayClientMessage(Component.literal("§c[OVERSIGHT] §fAn equipped item is almost broken!"), true);
                 durabilityWarned = true;
