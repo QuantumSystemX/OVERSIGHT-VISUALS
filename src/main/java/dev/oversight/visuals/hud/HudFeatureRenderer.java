@@ -67,7 +67,7 @@ public final class HudFeatureRenderer {
     private static void renderDotCrosshair(GuiGraphics graphics, int centerX, int centerY) {
         int radius=ClientSettings.dotCrosshairRadius();
         boolean gradient=ClientSettings.dotCrosshairGradient();
-        boolean rainbowPulse=ClientSettings.dotCrosshairRainbowPulse();
+        boolean rainbowPulse=ClientSettings.dotCrosshairRainbowPulse() || enabled("rainbow_crosshair");
         int base=ClientSettings.dotCrosshairColor();
         int size=7;
         long now=System.currentTimeMillis();
