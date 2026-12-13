@@ -1,6 +1,8 @@
 package dev.oversight.visuals.module;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.ParticleStatus;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -79,18 +81,39 @@ public final class ModuleManager {
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
-        register(new Module("fps_boost", "FPS Boost", "Disables VSync without changing the user's frame-rate limit.", Category.RENDER) {
+        register(new Module("fps_boost", "FPS Boost", "Reduces particles, disables clouds and entity shadows, and turns off VSync. Original settings are restored when disabled.", Category.RENDER) {
             private Boolean previousVsync;
+            private Boolean previousEntityShadows;
+            private CloudStatus previousCloudStatus;
+            private ParticleStatus previousParticles;
             @Override protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
                 previousVsync = client.options.enableVsync().get();
+                previousEntityShadows = client.options.entityShadows().get();
+                previousCloudStatus = client.options.cloudStatus().get();
+                previousParticles = client.options.particles().get();
                 client.options.enableVsync().set(false);
+                client.options.entityShadows().set(false);
+                client.options.cloudStatus().set(CloudStatus.OFF);
+                client.options.particles().set(ParticleStatus.MINIMAL);
             }
             @Override protected void onDisable() {
                 Minecraft client = Minecraft.getInstance();
                 if (previousVsync != null) {
                     client.options.enableVsync().set(previousVsync);
                     previousVsync = null;
+                }
+                if (previousEntityShadows != null) {
+                    client.options.entityShadows().set(previousEntityShadows);
+                    previousEntityShadows = null;
+                }
+                if (previousCloudStatus != null) {
+                    client.options.cloudStatus().set(previousCloudStatus);
+                    previousCloudStatus = null;
+                }
+                if (previousParticles != null) {
+                    client.options.particles().set(previousParticles);
+                    previousParticles = null;
                 }
             }
         });
