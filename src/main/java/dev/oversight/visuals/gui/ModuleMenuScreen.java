@@ -108,7 +108,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+51);
         if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.3.01",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.4.0",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -122,8 +122,9 @@ public final class ModuleMenuScreen extends Screen {
         g.drawString(font,tr("Цвет ватермарка","Watermark color"),x,top+205,TEXT,false);
         setting(g,x,top+221,tr("Следующий цвет ватермарка","Next watermark color"));
         g.fill(x,top+244,x+24,top+260,ClientSettings.watermarkColor());
-        g.drawString(font,tr("Положение панели сохраняется.","Panel position is saved."),x,top+293,MUTED,false);
-        g.drawString(font,tr("Перетаскивай за верхнюю область.","Drag using the top header."),x,top+308,MUTED,false);
+        setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
+        setting(g,x,top+279,tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
+        setting(g,x,top+298,tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
     }
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
 
@@ -243,9 +244,9 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+77&&my<=top+103){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
                 if(my>=top+140&&my<=top+166){ClientSettings.cyclePanelColor();return true;}
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
-                if(my>=top+274&&my<=top+294){ClientSettings.cycleAnimationSpeed();return true;}
-                if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationSmoothness();return true;}
-                if(my>=top+314&&my<=top+334){ClientSettings.cycleAnimationIntensity();return true;}
+                if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
+                if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
+                if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationIntensity();return true;}
             }else if(!settings){
                 List<Module> list=visibleModules();
                 int rows=visibleRows();
