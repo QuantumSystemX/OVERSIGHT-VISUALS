@@ -108,7 +108,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+51);
         if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.3",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.3.0",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -152,6 +152,10 @@ public final class ModuleMenuScreen extends Screen {
             case "pulse_watermark"->"Пульсация надписи";
             case "rainbow_crosshair"->"Радужный прицел";
             case "hit_sound"->"Звук удара";
+            case "fullbright"->"Полная яркость";
+            case "world_particles"->"Частицы мира";
+            case "jump_circles"->"Круги при прыжке";
+            case "nimbus"->"Нимб";
             case "reduced_weather"->"Уменьшение погоды";
             case "no_entity_shadows"->"Отключение теней";
             case "hitbox_highlight"->"Подсветка границ существа";
@@ -187,6 +191,10 @@ public final class ModuleMenuScreen extends Screen {
             case "pulse_watermark"->"Плавно изменяет яркость надписи клиента";
             case "rainbow_crosshair"->"Плавно меняет цвет прицела";
             case "hit_sound"->"Воспроизводит звук при атаке существа";
+            case "fullbright"->"Повышает яркость до максимума и возвращает прежнее значение после отключения";
+            case "world_particles"->"Добавляет ненавязчивые частицы вокруг игрока";
+            case "jump_circles"->"Создаёт кольцо частиц при отрыве от земли";
+            case "nimbus"->"Создаёт декоративный ореол из частиц над игроком";
             case "reduced_weather"->"Уменьшает область отображения погоды";
             case "no_entity_shadows"->"Отключает тени существ";
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
