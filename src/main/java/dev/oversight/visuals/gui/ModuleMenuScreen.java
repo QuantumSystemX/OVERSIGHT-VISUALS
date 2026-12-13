@@ -119,7 +119,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.6.0",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.6.0v1",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -213,6 +213,11 @@ public final class ModuleMenuScreen extends Screen {
             case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
             case "auto_sprint"->"Автоматический бег";
+            case "auto_tool"->"Автовыбор инструмента";
+            case "auto_jump"->"Автопрыжок";
+            case "low_health_alert"->"Предупреждение о здоровье";
+            case "low_food_alert"->"Предупреждение о голоде";
+            case "durability_alert"->"Предупреждение о прочности";
             case "santa_hat"->"Новогодняя шапка";
             case "oversight_cape"->"Плащ OVERSIGHT";
             case "golden_crown"->"Золотая корона";
@@ -257,6 +262,11 @@ public final class ModuleMenuScreen extends Screen {
             case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
+            case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
+            case "auto_jump"->"Автоматически прыгает при движении вперёд";
+            case "low_health_alert"->"Предупреждает, если здоровье опускается до 25 процентов";
+            case "low_food_alert"->"Предупреждает, если уровень голода равен шести или ниже";
+            case "durability_alert"->"Предупреждает, когда прочность экипированного предмета падает до 10 процентов";
             case "santa_hat"->"Добавляет новогоднюю шапку моделям игроков";
             case "oversight_cape"->"Добавляет фирменный фиолетовый плащ";
             case "golden_crown"->"Добавляет золотую корону моделям игроков";
