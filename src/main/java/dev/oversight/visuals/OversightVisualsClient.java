@@ -10,6 +10,7 @@ import dev.oversight.visuals.module.ModuleManager;
 import dev.oversight.visuals.utility.PulseFeatureController;
 import dev.oversight.visuals.render.HitboxRenderer;
 import dev.oversight.visuals.utility.UtilityFeatureController;
+import dev.oversight.visuals.utility.RenderFeatureController;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -32,6 +33,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         UtilityFeatureController.register();
         PulseFeatureController.register();
         HitboxRenderer.register();
+        RenderFeatureController.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
