@@ -36,6 +36,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         HitboxRenderer.register();
         RenderFeatureController.register();
         AnimationFeatureController.register();
+        PulseVisualPortRenderer.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
