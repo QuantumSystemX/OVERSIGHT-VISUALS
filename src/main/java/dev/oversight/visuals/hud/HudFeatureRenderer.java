@@ -69,6 +69,17 @@ public final class HudFeatureRenderer {
             y += client.font.lineHeight + 3;
         }
 
+        if (enabled("ping_display")) {
+            if (client.getConnection() != null) {
+                var playerInfo = client.getConnection().getPlayerInfo(client.player.getUUID());
+                if (playerInfo != null) {
+                    graphics.drawString(client.font, "Ping: " + playerInfo.getLatency() + " ms",
+                            8, y, ACCENT, true);
+                    y += client.font.lineHeight + 3;
+                }
+            }
+        }
+
         if (enabled("coordinates")) {
             String position = String.format(
                     Locale.ROOT,
