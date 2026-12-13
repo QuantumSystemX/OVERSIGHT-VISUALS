@@ -139,7 +139,7 @@ public final class AnimationFeatureController {
         }
     }
 
-    // Render a recognizable, dark delta-wing Shahed-136-style airframe as client-only 3D geometry.
+    // Render a filled, recognizable delta-wing airframe, with a separate dark outline.
     private static void renderDrones(net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext context) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return;
@@ -150,59 +150,130 @@ public final class AnimationFeatureController {
         PoseStack matrices = context.matrices();
         matrices.pushPose();
         matrices.translate(-camera.x, -camera.y, -camera.z);
+
+        context.commandQueue().submitCustomGeometry(matrices, RenderTypes.debugFilledBox(), (pose, consumer) -> {
+            for (DeathSequence sequence : DEATHS.values()) {
+                if (!sequence.shahed || sequence.age > 32) continue;
+                drawShahed136(pose, consumer, null, dronePosition(sequence), droneForward(sequence));
+            }
+        });
         context.commandQueue().submitCustomGeometry(matrices, RenderTypes.lines(), (pose, consumer) -> {
             for (DeathSequence sequence : DEATHS.values()) {
                 if (!sequence.shahed || sequence.age > 32) continue;
-                drawShahed136(pose, consumer, dronePosition(sequence), droneForward(sequence));
+                drawShahed136(pose, null, consumer, dronePosition(sequence), droneForward(sequence));
             }
         });
         matrices.popPose();
     }
 
-    private static void drawShahed136(PoseStack.Pose pose, VertexConsumer out, Vec3 center, Vec3 forward) {
+    private static void drawShahed136(PoseStack.Pose pose, VertexConsumer fill, VertexConsumer outline,
+                                      Vec3 center, Vec3 forward) {
         Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
         Vec3 side = forward.cross(worldUp);
         if (side.lengthSqr() < 1.0E-5) side = new Vec3(1.0, 0.0, 0.0);
         side = side.normalize();
         Vec3 up = side.cross(forward).normalize();
 
-        // Local model coordinates: forward, lateral span, and vertical height.
         Vec3 nose = modelPoint(center, forward, side, up, 1.05, 0.0, 0.0);
-        Vec3 rootFront = modelPoint(center, forward, side, up, 0.38, 0.0, 0.025);
         Vec3 tail = modelPoint(center, forward, side, up, -0.95, 0.0, 0.0);
         Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.015);
         Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.015);
         Vec3 leftRear = modelPoint(center, forward, side, up, -0.82, -0.58, 0.015);
         Vec3 rightRear = modelPoint(center, forward, side, up, -0.82, 0.58, 0.015);
 
-        // Outer delta-wing outline and tapered fuselage.
-        droneLine(pose, out, nose, leftTip, 112, 112, 122);
-        droneLine(pose, out, nose, rightTip, 112, 112, 122);
-        droneLine(pose, out, leftTip, leftRear, 92, 92, 102);
-        droneLine(pose, out, rightTip, rightRear, 92, 92, 102);
-        droneLine(pose, out, leftRear, tail, 112, 112, 122);
-        droneLine(pose, out, rightRear, tail, 112, 112, 122);
-        droneLine(pose, out, nose, tail, 145, 145, 152);
+        if (fill != null) {
+            Vec3 wingNoseTop = modelPoint(center, forward, side, up, 1.05, 0.0, 0.045);
+            Vec3 leftTipTop = modelPoint(center, forward, side, up, -0.28, -1.35, 0.045);
+            Vec3 rightTipTop = modelPoint(center, forward, side, up, -0.28, 1.35, 0.045);
+            Vec3 leftRearTop = modelPoint(center, forward, side, up, -0.82, -0.58, 0.045);
+            Vec3 rightRearTop = modelPoint(center, forward, side, up, -0.82, 0.58, 0.045);
+            Vec3 tailTop = modelPoint(center, forward, side, up, -0.95, 0.0, 0.045);
+            Vec3 wingNoseBottom = modelPoint(center, forward, side, up, 1.05, 0.0, -0.025);
+            Vec3 leftTipBottom = modelPoint(center, forward, side, up, -0.28, -1.35, -0.025);
+            Vec3 rightTipBottom = modelPoint(center, forward, side, up, -0.28, 1.35, -0.025);
+            Vec3 leftRearBottom = modelPoint(center, forward, side, up, -0.82, -0.58, -0.025);
+            Vec3 rightRearBottom = modelPoint(center, forward, side, up, -0.82, 0.58, -0.025);
+            Vec3 tailBottom = modelPoint(center, forward, side, up, -0.95, 0.0, -0.025);
 
-        // Wing spars, engine housing, rear propeller and small vertical stabilizer.
-        Vec3 leftRoot = modelPoint(center, forward, side, up, 0.28, -0.38, 0.035);
-        Vec3 rightRoot = modelPoint(center, forward, side, up, 0.28, 0.38, 0.035);
-        droneLine(pose, out, leftRoot, leftRear, 80, 80, 90);
-        droneLine(pose, out, rightRoot, rightRear, 80, 80, 90);
-        Vec3 engineTop = modelPoint(center, forward, side, up, -0.48, 0.0, 0.16);
-        Vec3 engineBase = modelPoint(center, forward, side, up, -0.82, 0.0, -0.10);
-        droneLine(pose, out, engineTop, engineBase, 125, 125, 132);
-        Vec3 finTip = modelPoint(center, forward, side, up, -0.72, 0.0, 0.36);
-        droneLine(pose, out, engineTop, finTip, 110, 110, 118);
-        droneLine(pose, out, finTip, tail, 110, 110, 118);
-        Vec3 propLeft = modelPoint(center, forward, side, up, -1.02, -0.22, 0.0);
-        Vec3 propRight = modelPoint(center, forward, side, up, -1.02, 0.22, 0.0);
-        droneLine(pose, out, propLeft, propRight, 155, 155, 165);
+            // Broad, filled delta wings: top and underside on both sides.
+            droneQuad(pose, fill, wingNoseTop, leftTipTop, leftRearTop, tailTop, 54, 57, 63);
+            droneQuad(pose, fill, wingNoseTop, tailTop, rightRearTop, rightTipTop, 48, 51, 57);
+            droneQuad(pose, fill, wingNoseBottom, tailBottom, leftRearBottom, leftTipBottom, 29, 31, 36);
+            droneQuad(pose, fill, wingNoseBottom, rightTipBottom, rightRearBottom, tailBottom, 32, 34, 39);
+
+            // Tapered central fuselage, assembled from filled panels.
+            Vec3 fTop = modelPoint(center, forward, side, up, 0.82, 0.0, 0.105);
+            Vec3 fBottom = modelPoint(center, forward, side, up, 0.82, 0.0, -0.075);
+            Vec3 fLeft = modelPoint(center, forward, side, up, 0.72, -0.13, 0.0);
+            Vec3 fRight = modelPoint(center, forward, side, up, 0.72, 0.13, 0.0);
+            Vec3 mTop = modelPoint(center, forward, side, up, -0.72, 0.0, 0.115);
+            Vec3 mBottom = modelPoint(center, forward, side, up, -0.72, 0.0, -0.085);
+            Vec3 mLeft = modelPoint(center, forward, side, up, -0.72, -0.14, 0.0);
+            Vec3 mRight = modelPoint(center, forward, side, up, -0.72, 0.14, 0.0);
+            droneQuad(pose, fill, fTop, fLeft, mLeft, mTop, 76, 78, 84);
+            droneQuad(pose, fill, fTop, mTop, mRight, fRight, 65, 68, 74);
+            droneQuad(pose, fill, fLeft, fBottom, mBottom, mLeft, 39, 41, 47);
+            droneQuad(pose, fill, fRight, mRight, mBottom, fBottom, 34, 36, 42);
+            droneQuad(pose, fill, fTop, fRight, fBottom, fLeft, 59, 62, 69);
+            droneQuad(pose, fill, mTop, mLeft, mBottom, mRight, 45, 47, 53);
+
+            // Raised rear engine cowling and vertical tail fin.
+            Vec3 engineFrontTop = modelPoint(center, forward, side, up, -0.42, 0.0, 0.19);
+            Vec3 engineFrontLeft = modelPoint(center, forward, side, up, -0.42, -0.16, 0.08);
+            Vec3 engineFrontRight = modelPoint(center, forward, side, up, -0.42, 0.16, 0.08);
+            Vec3 engineRearTop = modelPoint(center, forward, side, up, -0.91, 0.0, 0.17);
+            Vec3 engineRearLeft = modelPoint(center, forward, side, up, -0.91, -0.13, 0.07);
+            Vec3 engineRearRight = modelPoint(center, forward, side, up, -0.91, 0.13, 0.07);
+            droneQuad(pose, fill, engineFrontTop, engineFrontLeft, engineRearLeft, engineRearTop, 83, 85, 91);
+            droneQuad(pose, fill, engineFrontTop, engineRearTop, engineRearRight, engineFrontRight, 70, 72, 78);
+            droneQuad(pose, fill, engineFrontLeft, engineFrontRight, engineRearRight, engineRearLeft, 42, 44, 50);
+
+            Vec3 finBaseFront = modelPoint(center, forward, side, up, -0.48, 0.0, 0.13);
+            Vec3 finBaseRear = modelPoint(center, forward, side, up, -0.94, 0.0, 0.13);
+            Vec3 finTip = modelPoint(center, forward, side, up, -0.76, 0.0, 0.55);
+            Vec3 finTipBack = modelPoint(center, forward, side, up, -0.88, 0.0, 0.48);
+            droneQuad(pose, fill, finBaseFront, finTip, finTipBack, finBaseRear, 91, 93, 99);
+            droneQuad(pose, fill,
+                    modelPoint(center, forward, side, up, -0.48, -0.025, 0.13),
+                    modelPoint(center, forward, side, up, -0.94, -0.025, 0.13),
+                    modelPoint(center, forward, side, up, -0.88, 0.025, 0.48),
+                    modelPoint(center, forward, side, up, -0.76, 0.025, 0.55), 49, 51, 57);
+
+            // Two solid propeller blades at the rear.
+            Vec3 propA = modelPoint(center, forward, side, up, -1.08, -0.28, -0.025);
+            Vec3 propB = modelPoint(center, forward, side, up, -1.08, 0.28, 0.025);
+            Vec3 propC = modelPoint(center, forward, side, up, -1.08, -0.025, -0.28);
+            Vec3 propD = modelPoint(center, forward, side, up, -1.08, 0.025, 0.28);
+            droneQuad(pose, fill, propA, propC, propD, propB, 130, 132, 138);
+        }
+
+        if (outline != null) {
+            droneLine(pose, outline, nose, leftTip, 145, 145, 153);
+            droneLine(pose, outline, nose, rightTip, 145, 145, 153);
+            droneLine(pose, outline, leftTip, leftRear, 105, 107, 114);
+            droneLine(pose, outline, rightTip, rightRear, 105, 107, 114);
+            droneLine(pose, outline, leftRear, tail, 125, 127, 134);
+            droneLine(pose, outline, rightRear, tail, 125, 127, 134);
+            droneLine(pose, outline, nose, tail, 155, 157, 164);
+            Vec3 propLeft = modelPoint(center, forward, side, up, -1.08, -0.28, 0.0);
+            Vec3 propRight = modelPoint(center, forward, side, up, -1.08, 0.28, 0.0);
+            droneLine(pose, outline, propLeft, propRight, 175, 177, 184);
+        }
+    }
+
+    private static void droneQuad(PoseStack.Pose pose, VertexConsumer out, Vec3 a, Vec3 b, Vec3 c, Vec3 d,
+                                  int red, int green, int blue) {
+        out.addVertex(pose.pose(), (float) a.x, (float) a.y, (float) a.z).setColor(red, green, blue, 255);
+        out.addVertex(pose.pose(), (float) b.x, (float) b.y, (float) b.z).setColor(red, green, blue, 255);
+        out.addVertex(pose.pose(), (float) c.x, (float) c.y, (float) c.z).setColor(red, green, blue, 255);
+        out.addVertex(pose.pose(), (float) d.x, (float) d.y, (float) d.z).setColor(red, green, blue, 255);
     }
 
     private static Vec3 modelPoint(Vec3 center, Vec3 forward, Vec3 side, Vec3 up,
                                    double longitudinal, double lateral, double vertical) {
-        return center.add(forward.scale(longitudinal * 1.45)).add(side.scale(lateral * 1.45)).add(up.scale(vertical * 1.45));
+        return center.add(forward.scale(longitudinal * 1.45))
+                .add(side.scale(lateral * 1.45))
+                .add(up.scale(vertical * 1.45));
     }
 
     private static void droneLine(PoseStack.Pose pose, VertexConsumer out, Vec3 a, Vec3 b,
@@ -210,7 +281,7 @@ public final class AnimationFeatureController {
         out.addVertex(pose.pose(), (float) a.x, (float) a.y, (float) a.z)
                 .setColor(red, green, blue, 255).setNormal(0.0f, 1.0f, 0.0f).setLineWidth(3.0f);
         out.addVertex(pose.pose(), (float) b.x, (float) b.y, (float) b.z)
-                .setColor(red, green, blue, 255).setNormal(0.0f, 1.0f, 0.0f).setLineWidth(2.0f);
+                .setColor(red, green, blue, 255).setNormal(0.0f, 1.0f, 0.0f).setLineWidth(3.0f);
     }
 
     private static void impactBurst(Minecraft client, double x, double y, double z) {
