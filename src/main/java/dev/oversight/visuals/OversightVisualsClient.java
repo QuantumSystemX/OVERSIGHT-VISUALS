@@ -33,7 +33,11 @@ public final class OversightVisualsClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                client.setScreen(new ModuleMenuScreen(moduleManager));
+                if (client.screen instanceof ModuleMenuScreen) {
+                    client.setScreen(null);
+                } else {
+                    client.setScreen(new ModuleMenuScreen(moduleManager));
+                }
             }
         });
     }
