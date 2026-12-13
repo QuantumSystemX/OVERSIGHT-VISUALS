@@ -4,36 +4,50 @@ A modular Minecraft Fabric client focused on visual customization.
 
 ## Current status
 
-**Prototype stage — Minecraft 1.21.11.**
+**Prototype — Minecraft 1.21.11.**
 
-Implemented in the repository:
+Implemented:
 - Fabric client initializer and module registry
-- Category-based menu opened and closed with Right Shift
-- First HUD modules: Watermark, FPS Counter and Coordinates
-- HUD rendering registered through Fabric's HudElement API
+- Dark category-based menu opened and closed with **Right Shift**
+- Search field filtering modules by name, description and ID
+- HUD modules:
+  - **Watermark** — displays the client name
+  - **FPS Counter** — displays the current frame rate
+  - **Coordinates** — displays player XYZ coordinates
+  - **Armor HUD** — shows equipped armor and remaining durability
+  - **Direction HUD** — displays the cardinal direction the player is facing
+- English and Russian keybinding translations
+- HUD rendering registered through Fabric's HUD element API
 
-The three HUD modules are disabled by default and can be toggled in the menu. This is an early prototype: there are no advanced ESP features, draggable HUD editor, search, settings system or 1.16.5 adapter yet.
+HUD modules are disabled by default and can be toggled in the menu.
 
-**Build status:** not yet verified in GitHub Actions. A distributable JAR is not confirmed.
-
-## Planned features
-
-- Dark interface with violet accents
-- Visuals, HUD, Animations, Render, Utility, Cosmetic and Server categories
-- Searchable modules and configurable settings
-- Draggable HUD editor
-- Version-specific compatibility adapters
-- Server-aware compatibility, with client-side features where possible
-
-## Development
+## Build and testing
 
 - Minecraft: 1.21.11
-- Loader: Fabric
+- Mod loader: Fabric
 - Java target: 21
-- Build: Gradle + Fabric Loom
+- Build system: Gradle + Fabric Loom
 
-Build with `gradle build`. If the build succeeds, the remapped JAR should be available in `build/libs/`.
+**Build verification:** GitHub Actions build #23 completed successfully on 2026-12-13. The workflow uploaded the remapped JAR artifact.
+
+**In-game testing:** not yet completed. A successful Gradle build confirms compilation and packaging, but does not by itself confirm runtime behavior in Minecraft.
+
+## Installation
+
+1. Install Fabric Loader for Minecraft 1.21.11.
+2. Install the matching Fabric API version.
+3. Put the `oversight-visuals-0.1.0.jar` file into the Minecraft `mods` folder.
+4. Launch the Fabric profile.
+5. Press **Right Shift** to open or close the menu.
+
+## Not implemented yet
+
+- Draggable HUD editor and saved HUD positions
+- Per-module settings
+- Advanced ESP and other advanced visual modules
+- Full compatibility with ReallyWorld or other specific servers
+- Minecraft 1.16.5 and other version adapters
 
 ## Compatibility
 
-Minecraft 1.16.5 and newer releases require separate compatibility work and testing. A version will only be marked supported after it builds and is tested against that version.
+Only Minecraft 1.21.11 is currently targeted. Minecraft 1.16.5 and other releases require separate compatibility work and testing. A version will only be marked supported after it builds and is tested against that version.
