@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int W=400,H=340,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
+    private static final int W=400,H=370,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
     private boolean settings,dragging;
