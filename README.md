@@ -1,18 +1,19 @@
 # OVERSIGHT VISUALS
 
-A Fabric client project focused on a modular visual experience for Minecraft.
+A modular Minecraft Fabric client focused on visual customization.
 
-## Status
+## Current status
 
-**Early development — foundation stage.** This repository contains the initial Fabric project setup and module registry. It is not yet a finished client and does not yet have a verified distributable JAR.
+**Prototype stage.** The repository contains the Fabric project foundation, module categories and registry, a dark category-based menu, and a Right Shift keybinding.
+
+The menu currently provides category navigation. Feature modules are not implemented yet, so the category lists are intentionally empty. No distributable JAR has been verified.
 
 ## Planned features
 
-- Compact dark interface with violet accents
+- Dark interface with violet accents
 - Visuals, HUD, Animations, Render, Utility, Cosmetic and Server categories
-- Searchable module list and configurable settings
+- Searchable modules and configurable settings
 - Draggable HUD editor
-- Right Shift menu toggle
 - Version-specific compatibility adapters
 - Server-aware compatibility, with client-side features where possible
 
@@ -23,7 +24,7 @@ A Fabric client project focused on a modular visual experience for Minecraft.
 - Java target: 21
 - Build: Gradle + Fabric Loom
 
-Build locally with gradle build. The JAR should be generated in build/libs/ if the build succeeds.
+Build with `gradle build`. If the build succeeds, the remapped JAR should be available in `build/libs/`.
 
 ## Compatibility
 
