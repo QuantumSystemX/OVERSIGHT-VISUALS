@@ -257,6 +257,23 @@ public final class ModuleMenuScreen extends Screen {
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
+        // Handle scale controls in raw screen coordinates. This avoids mismatches
+        // between transformed drawing coordinates and Minecraft GUI mouse coordinates.
+        if(e.button()==0 && settings){
+            double rawX=e.x(),rawY=e.y();
+            double minusLeft=screenX(left+4), minusRight=screenX(left+42);
+            double plusLeft=screenX(left+48), plusRight=screenX(left+86);
+            double resetLeft=screenX(left+92), resetRight=screenX(left+140);
+            double buttonsTop=screenY(top+335), buttonsBottom=screenY(top+354);
+            if(rawY>=buttonsTop-5 && rawY<=buttonsBottom+5){
+                if(rawX>=minusLeft-5 && rawX<=minusRight+5)ClientSettings.decreaseInterfaceScale();
+                else if(rawX>=plusLeft-5 && rawX<=plusRight+5)ClientSettings.increaseInterfaceScale();
+                else if(rawX>=resetLeft-5 && rawX<=resetRight+5)ClientSettings.resetInterfaceScale();
+                else return true;
+                clamp();
+                return true;
+            }
+        }
         double mx=toUiX(e.x()),my=toUiY(e.y());
         if(e.button()==0){
             if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42){dragging=true;offsetX=mx-left;offsetY=my-top;return true;}
