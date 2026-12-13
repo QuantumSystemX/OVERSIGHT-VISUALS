@@ -4,7 +4,7 @@ A modular Minecraft Fabric client focused on visual customization.
 
 ## Current status
 
-**Prototype — Minecraft 1.21.11. Version 0.2.0.**
+**Prototype — Minecraft 1.21.11. Version 0.1.4.**
 
 Implemented:
 - Fabric client initializer and module registry
@@ -19,9 +19,9 @@ Implemented:
 - English and Russian translations
 - HUD rendering registered through Fabric's HUD element API
 
-The three new visual modules are inspired by features listed for Pulse Visuals. They are implemented independently in OVERSIGHT VISUALS; Pulse Visuals is not a dependency. Modules and cosmetics are disabled by default and can be toggled in the menu.
+The three visual modules are inspired by features listed for Pulse Visuals. They are implemented independently in OVERSIGHT VISUALS; Pulse Visuals is not a dependency. Modules and cosmetics are disabled by default and can be toggled in the menu.
 
-## Version 0.2.0
+## Version 0.1.4
 
 - Added Full Bright with previous gamma restoration on disable.
 - Added Keystrokes HUD for movement, jump and sprint controls.
@@ -41,7 +41,7 @@ A successful Gradle build confirms compilation and packaging. It does not by its
 
 1. Install Fabric Loader for Minecraft 1.21.11.
 2. Install the matching Fabric API version.
-3. Put `oversight-visuals-0.2.0.jar` into the Minecraft `mods` folder.
+3. Put `oversight-visuals-0.1.4.jar` into the Minecraft `mods` folder.
 4. Launch the Fabric profile.
 5. Press **Right Shift** to open or close the menu.
 
