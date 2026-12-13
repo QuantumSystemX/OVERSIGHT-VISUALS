@@ -261,9 +261,11 @@ public final class ModuleMenuScreen extends Screen {
         // between transformed drawing coordinates and Minecraft GUI mouse coordinates.
         if(e.button()==0 && settings){
             double rawX=e.x(),rawY=e.y();
-            double minusLeft=screenX(left+4), minusRight=screenX(left+42);
-            double plusLeft=screenX(left+48), plusRight=screenX(left+86);
-            double resetLeft=screenX(left+92), resetRight=screenX(left+140);
+            // Buttons are rendered at left + 143, +187 and +231.
+            // Use those same transformed coordinates for mouse hit-testing.
+            double minusLeft=screenX(left+143), minusRight=screenX(left+181);
+            double plusLeft=screenX(left+187), plusRight=screenX(left+225);
+            double resetLeft=screenX(left+231), resetRight=screenX(left+279);
             double buttonsTop=screenY(top+335), buttonsBottom=screenY(top+354);
             if(rawY>=buttonsTop-5 && rawY<=buttonsBottom+5){
                 if(rawX>=minusLeft-5 && rawX<=minusRight+5)ClientSettings.decreaseInterfaceScale();
