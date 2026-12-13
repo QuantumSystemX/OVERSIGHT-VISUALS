@@ -5,14 +5,14 @@ import dev.oversight.visuals.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.OverlayTexture;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import com.mojang.blaze3d.vertex.PoseStack;
 
@@ -43,7 +43,7 @@ public final class SantaHatLayer extends RenderLayer<AvatarRenderState, PlayerMo
         Minecraft client = Minecraft.getInstance();
         TextureAtlasSprite wool = client.getBlockRenderer().getBlockModelShaper()
                 .getParticleIcon(Blocks.WHITE_WOOL.defaultBlockState());
-        RenderType renderType = RenderType.entityCutoutNoCull(wool.atlasLocation());
+        RenderType renderType = RenderTypes.entityCutoutNoCull(wool.atlasLocation());
 
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
