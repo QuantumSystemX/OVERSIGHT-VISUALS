@@ -1,6 +1,7 @@
 package dev.oversight.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import dev.oversight.visuals.gui.ModuleMenuScreen;
 import dev.oversight.visuals.hud.HudFeatureRenderer;
 import dev.oversight.visuals.module.ModuleManager;
@@ -30,7 +31,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.oversight_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
-                InputConstants.KEY_RIGHT_SHIFT,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
                 category
         ));
 
