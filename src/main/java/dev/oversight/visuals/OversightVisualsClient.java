@@ -5,6 +5,7 @@ import org.lwjgl.glfw.GLFW;
 import dev.oversight.visuals.cosmetic.CosmeticRenderer;
 import dev.oversight.visuals.gui.ModuleMenuScreen;
 import dev.oversight.visuals.hud.HudFeatureRenderer;
+import dev.oversight.visuals.hud.PulseFeatureHudRenderer;
 import dev.oversight.visuals.module.ModuleManager;
 import dev.oversight.visuals.utility.PulseFeatureController;
 import dev.oversight.visuals.utility.UtilityFeatureController;
@@ -25,6 +26,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         moduleManager = new ModuleManager();
         moduleManager.registerDefaults();
         HudFeatureRenderer.register();
+        PulseFeatureHudRenderer.register();
         CosmeticRenderer.register();
         UtilityFeatureController.register();
         PulseFeatureController.register();
