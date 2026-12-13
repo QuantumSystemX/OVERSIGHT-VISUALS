@@ -37,6 +37,7 @@ public final class ModuleManager {
         register(new Module("coordinates", "Coordinates", "Displays your current XYZ position.", Category.HUD) { });
         register(new Module("armor_hud", "Armor HUD", "Displays equipped armor and remaining durability.", Category.HUD) { });
         register(new Module("direction_hud", "Direction HUD", "Displays the cardinal direction you are facing.", Category.HUD) { });
-        register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });\n        register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
+        register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
+        register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
     }
 }
