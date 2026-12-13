@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,22 +53,31 @@ public final class AnimationFeatureController {
         }
 
         ambientTick++;
-        for (Player target : client.level.players()) {
+        // Track all rendered living entities so the Shahed effect also reacts to mob deaths.
+        for (net.minecraft.world.entity.Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof LivingEntity target)) continue;
+
+            boolean isPlayer = target instanceof Player;
+            if (!isPlayer && !shahedEffect) continue;
+
             UUID id = target.getUUID();
             float health = target.getHealth();
             Float previous = LAST_HEALTH.put(id, health);
-
             boolean deathDetected = (previous != null && previous > 0.0f && health <= 0.0f)
                     || target.isDeadOrDying();
-            if ((deathAnimation || deathEffects || shahedEffect) && deathDetected
-                    && !DEATH_TRIGGERED.contains(id)) {
+
+            boolean triggerDeathVisual = shahedEffect || (isPlayer && (deathAnimation || deathEffects));
+            if (triggerDeathVisual && deathDetected && !DEATH_TRIGGERED.contains(id)) {
                 DEATH_TRIGGERED.add(id);
-                DEATHS.put(id, new DeathSequence(target.getX(), target.getY(), target.getZ(), shahedEffect));
-                if (deathEffects) burst(client, target.getX(), target.getY() + 0.9, target.getZ());
+                boolean showPlayerDeathAnimation = isPlayer && deathAnimation;
+                boolean showPlayerDeathEffects = isPlayer && deathEffects;
+                DEATHS.put(id, new DeathSequence(target.getX(), target.getY(), target.getZ(),
+                        shahedEffect, showPlayerDeathAnimation, showPlayerDeathEffects));
+                if (showPlayerDeathEffects) burst(client, target.getX(), target.getY() + 0.9, target.getZ());
             }
             if (target.isAlive() && health > 0.0f) DEATH_TRIGGERED.remove(id);
 
-            if (playerAnimations && target != client.player && target.isAlive()
+            if (playerAnimations && target instanceof Player player && player != client.player && target.isAlive()
                     && ambientTick % Math.max(2, 12 - ClientSettings.animationSpeed() * 2) == 0) {
                 double lift = 0.015 * ClientSettings.animationSmoothness();
                 client.level.addParticle(ParticleTypes.END_ROD,
@@ -85,7 +95,7 @@ public final class AnimationFeatureController {
                 iterator.remove();
                 continue;
             }
-            if (deathAnimation && sequence.age % Math.max(1, 6 - ClientSettings.animationSpeed()) == 0) {
+            if (sequence.deathAnimation && sequence.age % Math.max(1, 6 - ClientSettings.animationSpeed()) == 0) {
                 double radius = 0.15 + sequence.age * 0.025;
                 int points = 4 + ClientSettings.animationSmoothness() * 2;
                 for (int i = 0; i < points; i++) {
@@ -99,7 +109,7 @@ public final class AnimationFeatureController {
             }
             if (sequence.shahed && sequence.age <= 32) emitDroneExhaust(client, sequence);
             if (sequence.shahed && sequence.age == 33) impactBurst(client, sequence.x, sequence.y + 0.85, sequence.z);
-            if (deathEffects && sequence.age % 3 == 0) {
+            if (sequence.deathEffects && sequence.age % 3 == 0) {
                 int count = ClientSettings.animationIntensity() * 2;
                 for (int i = 0; i < count; i++) {
                     double angle = client.level.random.nextDouble() * Math.PI * 2.0;
@@ -315,9 +325,17 @@ public final class AnimationFeatureController {
     private static final class DeathSequence {
         private final double x, y, z;
         private final boolean shahed;
+        private final boolean deathAnimation;
+        private final boolean deathEffects;
         private int age;
-        private DeathSequence(double x, double y, double z, boolean shahed) {
-            this.x = x; this.y = y; this.z = z; this.shahed = shahed;
+        private DeathSequence(double x, double y, double z, boolean shahed,
+                             boolean deathAnimation, boolean deathEffects) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            this.shahed = shahed;
+            this.deathAnimation = deathAnimation;
+            this.deathEffects = deathEffects;
         }
     }
 }
