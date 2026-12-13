@@ -17,6 +17,7 @@ public final class ClientSettings {
     private static String language="en";
     private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelX=-1, panelY=-1;
     private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
+    private static float interfaceScale=1.0f;
     private static boolean loaded;
 
     private ClientSettings() { }
@@ -35,6 +36,7 @@ public final class ClientSettings {
             animationSpeed=clampSetting(parseInt(VALUES.getProperty("animationSpeed"),3));
             animationSmoothness=clampSetting(parseInt(VALUES.getProperty("animationSmoothness"),3));
             animationIntensity=clampSetting(parseInt(VALUES.getProperty("animationIntensity"),3));
+            interfaceScale=clampScale(parseFloat(VALUES.getProperty("interfaceScale"),1.0f));
         } catch(IOException ignored) { }
     }
 
@@ -48,6 +50,7 @@ public final class ClientSettings {
         VALUES.setProperty("animationSpeed",Integer.toString(animationSpeed));
         VALUES.setProperty("animationSmoothness",Integer.toString(animationSmoothness));
         VALUES.setProperty("animationIntensity",Integer.toString(animationIntensity));
+        VALUES.setProperty("interfaceScale",Float.toString(interfaceScale));
         try {
             Files.createDirectories(FILE.getParent());
             try(OutputStream out=Files.newOutputStream(FILE)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
@@ -67,10 +70,14 @@ public final class ClientSettings {
     public static int animationSpeed(){load();return animationSpeed;}
     public static int animationSmoothness(){load();return animationSmoothness;}
     public static int animationIntensity(){load();return animationIntensity;}
+    public static float interfaceScale(){load();return interfaceScale;}
+    public static void cycleInterfaceScale(){interfaceScale=interfaceScale>=1.25f?0.75f:Math.round((interfaceScale+0.05f)*100.0f)/100.0f;save();}
     public static void cycleAnimationSpeed(){animationSpeed=animationSpeed%5+1;save();}
     public static void cycleAnimationSmoothness(){animationSmoothness=animationSmoothness%5+1;save();}
     public static void cycleAnimationIntensity(){animationIntensity=animationIntensity%5+1;save();}
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
+    private static float clampScale(float value){return Math.max(0.75f,Math.min(1.25f,value));}
+    private static float parseFloat(String value,float fallback){try{return value==null?fallback:Float.parseFloat(value);}catch(NumberFormatException ignored){return fallback;}}
 
     private static int next(int[] colors,int current) {
         for(int i=0;i<colors.length;i++)if(colors[i]==current)return colors[(i+1)%colors.length];
