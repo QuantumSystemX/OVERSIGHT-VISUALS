@@ -141,12 +141,12 @@ public final class ModuleMenuScreen extends Screen {
     private void renderSettings(GuiGraphics g,int x){
         g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),x,top+18,TEXT,false);
         setting(g,x,top+61,tr("Язык: ","Language: ")+ClientSettings.language().toUpperCase(Locale.ROOT));
-        setting(g,x,top+91,tr("Цвет панели","Panel color"));
+        setting(g,x,top+88,tr("Цвет панели","Panel color"));
         setting(g,x,top+110,tr("Прозрачность: ","Opacity: ")+ClientSettings.panelAlpha()+"%");
-        setting(g,x,top+129,tr("Стиль: ","Style: ")+panelStyleName(ClientSettings.panelStyle()));
-        setting(g,x,top+148,tr("Скругление: ","Corner radius: ")+ClientSettings.panelRadius());
-        setting(g,x,top+167,tr("Акцентный цвет","Accent color"));
-        g.fill(x+font.width(tr("Акцентный цвет","Accent color"))+7,top+168,x+font.width(tr("Акцентный цвет","Accent color"))+27,top+181,ClientSettings.panelAccent());
+        setting(g,x,top+132,tr("Стиль: ","Style: ")+panelStyleName(ClientSettings.panelStyle()));
+        setting(g,x,top+154,tr("Скругление: ","Corner radius: ")+ClientSettings.panelRadius());
+        setting(g,x,top+176,tr("Акцентный цвет","Accent color"));
+        g.fill(x+font.width(tr("Акцентный цвет","Accent color"))+7,top+177,x+font.width(tr("Акцентный цвет","Accent color"))+27,top+190,ClientSettings.panelAccent());
         setting(g,x,top+202,tr("Цвет ватермарка","Watermark color"));
         setting(g,x,top+221,tr("Следующий цвет ватермарка","Next watermark color"));
         g.fill(x,top+244,x+24,top+260,ClientSettings.watermarkColor());
@@ -312,11 +312,11 @@ public final class ModuleMenuScreen extends Screen {
             if(mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23){settings=true;return true;}
             if(settings&&mx>=left+134&&mx<=left+W-10){
                 if(my>=top+57&&my<=top+79){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
-                if(my>=top+87&&my<=top+109){ClientSettings.cyclePanelColor();return true;}
-                if(my>=top+106&&my<=top+128){ClientSettings.cyclePanelAlpha();return true;}
-                if(my>=top+125&&my<=top+147){ClientSettings.cyclePanelStyle();return true;}
-                if(my>=top+144&&my<=top+166){ClientSettings.cyclePanelRadius();return true;}
-                if(my>=top+163&&my<=top+185){ClientSettings.cyclePanelAccent();return true;}
+                if(my>=top+84&&my<=top+105){ClientSettings.cyclePanelColor();return true;}
+                if(my>=top+106&&my<=top+127){ClientSettings.cyclePanelAlpha();return true;}
+                if(my>=top+128&&my<=top+149){ClientSettings.cyclePanelStyle();return true;}
+                if(my>=top+150&&my<=top+171){ClientSettings.cyclePanelRadius();return true;}
+                if(my>=top+172&&my<=top+193){ClientSettings.cyclePanelAccent();return true;}
                 if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
                 if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
