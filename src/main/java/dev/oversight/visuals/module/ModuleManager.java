@@ -32,39 +32,11 @@ public final class ModuleManager {
     }
 
     public void registerDefaults() {
-        register(new Module(
-                "watermark",
-                "Watermark",
-                "Displays the client name on screen.",
-                Category.VISUALS
-        ) { });
-
-        register(new Module(
-                "fps_counter",
-                "FPS Counter",
-                "Displays the current frame rate.",
-                Category.HUD
-        ) { });
-
-        register(new Module(
-                "coordinates",
-                "Coordinates",
-                "Displays your current XYZ position.",
-                Category.HUD
-        ) { });
-
-        register(new Module(
-                "armor_hud",
-                "Armor HUD",
-                "Displays equipped armor and remaining durability.",
-                Category.HUD
-        ) { });
-
-        register(new Module(
-                "direction_hud",
-                "Direction HUD",
-                "Displays the cardinal direction you are facing.",
-                Category.HUD
-        ) { });
+        register(new Module("watermark", "Watermark", "Displays the client name on screen.", Category.VISUALS) { });
+        register(new Module("fps_counter", "FPS Counter", "Displays the current frame rate.", Category.HUD) { });
+        register(new Module("coordinates", "Coordinates", "Displays your current XYZ position.", Category.HUD) { });
+        register(new Module("armor_hud", "Armor HUD", "Displays equipped armor and remaining durability.", Category.HUD) { });
+        register(new Module("direction_hud", "Direction HUD", "Displays the cardinal direction you are facing.", Category.HUD) { });
+        register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
     }
 }
