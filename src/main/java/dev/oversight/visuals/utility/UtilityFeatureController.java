@@ -60,9 +60,9 @@ public final class UtilityFeatureController {
                         bestSlot = slot;
                     }
                 }
-                if (bestSlot != player.getInventory().selected) {
-                    if (originalSlot < 0) originalSlot = player.getInventory().selected;
-                    player.getInventory().selected = bestSlot;
+                if (bestSlot != player.getInventory().getSelectedSlot()) {
+                    if (originalSlot < 0) originalSlot = player.getInventory().getSelectedSlot();
+                    player.getInventory().setSelectedSlot(bestSlot);
                     selectedByAutoTool = bestSlot;
                 }
             } else {
@@ -140,8 +140,8 @@ public final class UtilityFeatureController {
     }
 
     private static void restoreAutoTool(net.minecraft.client.player.LocalPlayer player) {
-        if (originalSlot >= 0 && player.getInventory().selected == selectedByAutoTool) {
-            player.getInventory().selected = originalSlot;
+        if (originalSlot >= 0 && player.getInventory().getSelectedSlot() == selectedByAutoTool) {
+            player.getInventory().setSelectedSlot(originalSlot);
         }
         originalSlot = -1;
         selectedByAutoTool = -1;
