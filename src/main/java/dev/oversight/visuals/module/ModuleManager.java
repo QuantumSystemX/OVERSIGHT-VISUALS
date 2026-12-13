@@ -79,25 +79,18 @@ public final class ModuleManager {
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
-        register(new Module("fps_boost", "FPS Boost", "Disables VSync and raises the frame-rate cap without reducing visual quality.", Category.RENDER) {
+        register(new Module("fps_boost", "FPS Boost", "Disables VSync without changing the user's frame-rate limit.", Category.RENDER) {
             private Boolean previousVsync;
-            private Integer previousFramerate;
             @Override protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
                 previousVsync = client.options.enableVsync().get();
-                previousFramerate = client.options.framerateLimit().get();
                 client.options.enableVsync().set(false);
-                client.options.framerateLimit().set(260);
             }
             @Override protected void onDisable() {
                 Minecraft client = Minecraft.getInstance();
                 if (previousVsync != null) {
                     client.options.enableVsync().set(previousVsync);
                     previousVsync = null;
-                }
-                if (previousFramerate != null) {
-                    client.options.framerateLimit().set(previousFramerate);
-                    previousFramerate = null;
                 }
             }
         });
