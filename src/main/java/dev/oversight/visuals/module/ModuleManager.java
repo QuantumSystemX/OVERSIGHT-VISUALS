@@ -42,7 +42,7 @@ public final class ModuleManager {
         register(new Module("direction_hud", "Direction HUD", "Displays the cardinal direction you are facing.", Category.HUD) { });
         register(new Module("keystrokes", "Keystrokes", "Shows movement, jump and sprint key states.", Category.HUD) { });
         register(new Module("fullbright", "Full Bright", "Sets client gamma to maximum while enabled.", Category.RENDER) {
-            private int previousGamma;
+            private double previousGamma;
             private boolean captured;
 
             @Override
@@ -50,7 +50,7 @@ public final class ModuleManager {
                 Minecraft client = Minecraft.getInstance();
                 previousGamma = client.options.gamma().get();
                 captured = true;
-                client.options.gamma().set(100);
+                client.options.gamma().set(100.0);
             }
 
             @Override
