@@ -118,6 +118,24 @@ public final class ModuleManager {
             }
         });
 
+        register(new Module("fullbright", "Fullbright", "Raises gamma while enabled and restores the previous value when disabled.", Category.RENDER) {
+            private Double previousGamma;
+            @Override protected void onEnable() {
+                Minecraft client = Minecraft.getInstance();
+                previousGamma = client.options.gamma().get();
+                client.options.gamma().set(16.0);
+            }
+            @Override protected void onDisable() {
+                if (previousGamma != null) {
+                    Minecraft.getInstance().options.gamma().set(previousGamma);
+                    previousGamma = null;
+                }
+            }
+        });
+        register(new Module("world_particles", "World Particles", "Adds subtle ambient particles around the player.", Category.RENDER) { });
+        register(new Module("jump_circles", "Jump Circles", "Creates a particle ring when the player jumps.", Category.RENDER) { });
+        register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.RENDER) { });
+
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
 
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
