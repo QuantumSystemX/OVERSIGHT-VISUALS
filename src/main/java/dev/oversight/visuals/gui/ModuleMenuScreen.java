@@ -4,6 +4,7 @@ import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -128,8 +129,10 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        if (event.button() == 0) {
             int categoryY = panelTop + 57;
             for (Category category : Category.values()) {
                 if (mouseX >= panelLeft + 8 && mouseX <= panelLeft + 124
@@ -154,7 +157,7 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
