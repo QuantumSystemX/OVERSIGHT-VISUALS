@@ -4,5 +4,15 @@
   "module.oversight_visuals.oversight_cape": "OVERSIGHT Cape",
   "module.oversight_visuals.keystrokes": "Keystrokes",
   "module.oversight_visuals.custom_crosshair": "Custom Crosshair",
-  "module.oversight_visuals.ping_display": "Ping Display"
+  "module.oversight_visuals.ping_display": "Ping Display",
+  "module.oversight_visuals.dot_crosshair": "Dot Crosshair",
+  "module.oversight_visuals.biome_display": "Biome Display",
+  "module.oversight_visuals.local_clock": "Local Clock",
+  "module.oversight_visuals.pulse_watermark": "Pulse Watermark",
+  "module.oversight_visuals.rainbow_crosshair": "Rainbow Crosshair",
+  "module.oversight_visuals.reduced_particles": "Reduced Particles",
+  "module.oversight_visuals.no_entity_shadows": "No Entity Shadows",
+  "module.oversight_visuals.auto_sprint": "Auto Sprint",
+  "module.oversight_visuals.golden_crown": "Golden Crown",
+  "module.oversight_visuals.server_info": "Server Info"
 }
