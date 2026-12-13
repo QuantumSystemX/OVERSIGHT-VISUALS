@@ -118,7 +118,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.5.621",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.6.0",right-52,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
