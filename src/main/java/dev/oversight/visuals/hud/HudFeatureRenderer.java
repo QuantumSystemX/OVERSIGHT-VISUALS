@@ -55,6 +55,7 @@ public final class HudFeatureRenderer {
                     client.player.getBlockZ()
             );
             graphics.drawString(client.font, position, 8, y, MUTED, true);
+            y += client.font.lineHeight + 3;
         }
 
         if (enabled("direction_hud")) {
