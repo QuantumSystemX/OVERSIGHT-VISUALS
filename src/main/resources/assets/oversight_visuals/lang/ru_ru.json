@@ -22,5 +22,5 @@
   "module.oversight_visuals.target_hud": "Интерфейс цели",
   "module.oversight_visuals.hitbox_highlight": "Подсветка хитбокса",
   "module.oversight_visuals.player_trails": "След игрока",
-  "module.oversight_visuals.china_hat": "Китайская шляпа"
+  "module.oversight_visuals.china_hat": "Китайская шляпа",\n  "module.oversight_visuals.fps_boost": "Буст FPS"
 }
