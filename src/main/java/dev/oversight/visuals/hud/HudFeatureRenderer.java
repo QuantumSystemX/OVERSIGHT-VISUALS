@@ -106,7 +106,7 @@ public final class HudFeatureRenderer {
         if (enabled("biome_display")) {
             String biome = client.level.getBiome(client.player.blockPosition())
                     .unwrapKey()
-                    .map(key -> key.location().toString())
+                    .map(key -> key.identifier().toString())
                     .orElse("unknown");
             graphics.drawString(client.font, "Biome: " + biome, 8, y, MUTED, true);
             y += client.font.lineHeight + 3;
