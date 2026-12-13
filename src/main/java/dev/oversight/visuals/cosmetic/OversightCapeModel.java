@@ -27,14 +27,15 @@ public final class OversightCapeModel {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // The player model faces -Z, so the cape extends directly behind
-        // the body along +Z. Keeping its local yaw at zero prevents the
-        // logo from being reversed by an unnecessary 180-degree rotation.
-        PartPose capePose = PartPose.offset(0.0F, 0.0F, 2.0F);
+        // Match Minecraft 1.21.11's PlayerCapeModel transform exactly.
+        // The 180-degree local yaw turns the vanilla -Z box toward the back (+Z).
+        PartPose capePose = PartPose.offsetAndRotation(
+                0.0F, 0.0F, 2.0F, 0.0F, (float) Math.PI, 0.0F
+        );
 
         root.addOrReplaceChild("cape",
                 CubeListBuilder.create().texOffs(0, 0)
-                        .addBox(-5.0F, 0.0F, 0.0F, 10.0F, 16.0F, 1.0F),
+                        .addBox(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F),
                 capePose);
 
         CubeListBuilder logo = CubeListBuilder.create().texOffs(0, 0);
@@ -52,7 +53,7 @@ public final class OversightCapeModel {
                     if (LETTERS[sourceLetter][row].charAt(sourceColumn) == '#') {
                         float x = startX + letter * 1.0F + column * pixel;
                         float y = startY + row * pixel;
-                        logo = logo.addBox(x, y, 1.06F, pixel, pixel, 0.06F);
+                        logo = logo.addBox(x, y, -1.06F, pixel, pixel, 0.06F);
                     }
                 }
             }
