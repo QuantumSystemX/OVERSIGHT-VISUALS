@@ -13,13 +13,14 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int W=400,H=420,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
+    private static final int W=340,H=360,SIDE=108,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
     private boolean settings,dragging;
     private int left,top;
     private double offsetX,offsetY;
     private EditBox search;
+    private final long openedAt=System.currentTimeMillis();
 
     public ModuleMenuScreen(ModuleManager manager){super(Component.literal("OVERSIGHT VISUALS"));this.manager=manager;}
     private String tr(String ru,String en){return ClientSettings.russian()?ru:en;}
@@ -28,7 +29,7 @@ public final class ModuleMenuScreen extends Screen {
         left=ClientSettings.panelX()<0?(width-W)/2:ClientSettings.panelX();
         top=ClientSettings.panelY()<0?(height-H)/2:ClientSettings.panelY();
         clamp();
-        search=new EditBox(font,left+139,top+51,245,19,Component.literal("Search"));
+        search=new EditBox(font,left+139,top+51,W-151,19,Component.literal("Search"));
         search.setHint(Component.literal(tr("Поиск...","Search...")));
         search.setMaxLength(48);
         addRenderableWidget(search);
@@ -44,7 +45,11 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
-        g.fill(0,0,width,height,0x99000000);
+        double raw=(System.currentTimeMillis()-openedAt)/220.0;
+        float openProgress=(float)(1.0-Math.pow(1.0-Math.min(1.0,Math.max(0.0,raw)),3.0));
+        int overlayAlpha=(int)(0x99*openProgress);
+        g.fill(0,0,width,height,(overlayAlpha<<24));
+        g.enableScissor(left,top,left+W,top+Math.max(1,(int)(H*openProgress)));
         int right=left+W,bottom=top+H;
         g.fill(left,top,right,bottom,ClientSettings.panelColor());
         g.fill(left,top,left+SIDE,bottom,0xF01B1B2A);
@@ -83,7 +88,8 @@ public final class ModuleMenuScreen extends Screen {
         }
         search.visible=!settings;if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.0",right-48,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.1",right-48,bottom-17,MUTED,false);
+        g.disableScissor();
     }
 
     private void renderSettings(GuiGraphics g,int x){
@@ -158,7 +164,7 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(dragging&&event.button()==0){left=(int)Math.round(event.x()-offsetX);top=(int)Math.round(event.y()-offsetY);clamp();ClientSettings.setPanelPosition(left,top);return true;}
+        if(dragging&&event.button()==0){left=(int)Math.round(event.x()-offsetX);top=(int)Math.round(event.y()-offsetY);clamp();return true;}
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
