@@ -22,5 +22,5 @@
   "module.oversight_visuals.target_hud": "Target HUD",
   "module.oversight_visuals.hitbox_highlight": "Hitbox Highlight",
   "module.oversight_visuals.player_trails": "Player Trails",
-  "module.oversight_visuals.china_hat": "China Hat"
+  "module.oversight_visuals.china_hat": "China Hat",\n  "module.oversight_visuals.fps_boost": "FPS Boost"
 }
