@@ -15,15 +15,14 @@ import net.minecraft.resources.Identifier;
 
 public final class OversightVisualsClient implements ClientModInitializer {
     public static final String MOD_ID = "oversight_visuals";
-
     private static ModuleManager moduleManager;
     private static KeyMapping openMenuKey;
 
     @Override
     public void onInitializeClient() {
+        ClientSettings.load();
         moduleManager = new ModuleManager();
         moduleManager.registerDefaults();
-
         HudFeatureRenderer.register();
         CosmeticRenderer.register();
         UtilityFeatureController.register();
@@ -31,26 +30,19 @@ public final class OversightVisualsClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
-
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.oversight_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
                 category
         ));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                if (client.screen instanceof ModuleMenuScreen) {
-                    client.setScreen(null);
-                } else {
-                    client.setScreen(new ModuleMenuScreen(moduleManager));
-                }
+                if (client.screen instanceof ModuleMenuScreen) client.setScreen(null);
+                else client.setScreen(new ModuleMenuScreen(moduleManager));
             }
         });
     }
 
-    public static ModuleManager getModuleManager() {
-        return moduleManager;
-    }
+    public static ModuleManager getModuleManager() { return moduleManager; }
 }
