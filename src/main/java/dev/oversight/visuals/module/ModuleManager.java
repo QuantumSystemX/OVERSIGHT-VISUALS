@@ -3,6 +3,7 @@ package dev.oversight.visuals.module;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -10,14 +11,14 @@ public final class ModuleManager {
     private final Map<String, Module> modules = new LinkedHashMap<>();
 
     public void register(Module module) {
-        String id = module.getId().toLowerCase();
+        String id = module.getId().toLowerCase(Locale.ROOT);
         if (modules.putIfAbsent(id, module) != null) {
             throw new IllegalArgumentException("A module with id '" + id + "' is already registered");
         }
     }
 
     public Optional<Module> get(String id) {
-        return Optional.ofNullable(modules.get(id.toLowerCase()));
+        return Optional.ofNullable(modules.get(id.toLowerCase(Locale.ROOT)));
     }
 
     public Collection<Module> getAll() {
@@ -31,6 +32,25 @@ public final class ModuleManager {
     }
 
     public void registerDefaults() {
-        // Feature modules are added here as their implementations are developed.
+        register(new Module(
+                "watermark",
+                "Watermark",
+                "Displays the client name on screen.",
+                Category.VISUALS
+        ) { });
+
+        register(new Module(
+                "fps_counter",
+                "FPS Counter",
+                "Displays the current frame rate.",
+                Category.HUD
+        ) { });
+
+        register(new Module(
+                "coordinates",
+                "Coordinates",
+                "Displays your current XYZ position.",
+                Category.HUD
+        ) { });
     }
 }
