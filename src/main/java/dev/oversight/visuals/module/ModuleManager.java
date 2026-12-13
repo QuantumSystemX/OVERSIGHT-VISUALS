@@ -52,6 +52,7 @@ public final class ModuleManager {
         register(new Module("rainbow_crosshair", "Rainbow Crosshair", "Animates the crosshair through a smooth color cycle.", Category.ANIMATIONS) { });
         register(new Module("death_animation", "Death Animation", "Adds a client-side animated visual sequence when a player dies.", Category.ANIMATIONS) { });
         register(new Module("death_effects", "Death Effects", "Adds configurable soul, dust and ring effects to player deaths.", Category.ANIMATIONS) { });
+        register(new Module("shahed_death_effect", "Black Drone Death", "A stylized black delta-wing drone flies into the death location.", Category.ANIMATIONS) { });
         register(new Module("player_animations", "Player Animations", "Adds subtle ambient visual motion effects around nearby players.", Category.ANIMATIONS) { });
         register(new Module("hit_sound", "Hit Sound", "Plays a local sound when attacking a living target.", Category.ANIMATIONS) { });
 
