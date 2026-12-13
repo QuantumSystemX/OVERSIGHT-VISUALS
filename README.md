@@ -13,7 +13,7 @@ The Right Shift menu contains seven sections: Visuals, HUD, Animations, Render, 
 - **Visuals:** Dot Crosshair — a small centered dot.
 - **HUD:** Biome Display — current biome identifier; Local Clock — the computer's local time.
 - **Animations:** Pulse Watermark — animated watermark brightness; Rainbow Crosshair — cycling crosshair color.
-- **Render:** Reduced Particles — temporarily sets particles to Minimal; No Entity Shadows — temporarily disables entity shadows. Both restore the previous client option when switched off.
+- **Render:** Reduced Weather — temporarily minimizes the weather rendering radius; No Entity Shadows — temporarily disables entity shadows. Both restore the previous client option when switched off.
 - **Utility:** Auto Sprint — starts sprinting while moving forward when basic vanilla conditions permit.
 - **Cosmetic:** Golden Crown — gold pixel-style crown on player models.
 - **Server:** Server Info — displays the current multiplayer server name and address.
