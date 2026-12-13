@@ -62,7 +62,7 @@ public final class ModuleMenuScreen extends Screen {
         g.pose().pushMatrix();
         g.pose().translate((float)(left*(1.0-uiScale)),(float)(top*(1.0-uiScale)));
         g.pose().scale(uiScale,uiScale);
-        g.enableScissor(screenX(left),screenY(top),screenX(left+W),screenY(top+Math.max(1,(int)(H*openProgress))));
+        g.enableScissor(left,top,left+W,top+Math.max(1,(int)(H*openProgress)));
         int right=left+W,bottom=top+H;
         g.fill(left,top,right,bottom,ClientSettings.panelColor());
         g.fill(left,top,left+SIDE,bottom,0xF01B1B2A);
@@ -93,7 +93,7 @@ public final class ModuleMenuScreen extends Screen {
             int rows=visibleRows();
             scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
             int listTop=top+79;
-            g.enableScissor(screenX(left+132),screenY(listTop-5),screenX(right-10),screenY(bottom-26));
+            g.enableScissor(left+132,listTop-5,right-10,bottom-26);
             for(int i=scrollOffset;i<Math.min(list.size(),scrollOffset+rows);i++){
                 Module m=list.get(i);
                 int y=listTop+(i-scrollOffset)*31;
@@ -118,7 +118,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.5.6",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.5.61",right-52,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
