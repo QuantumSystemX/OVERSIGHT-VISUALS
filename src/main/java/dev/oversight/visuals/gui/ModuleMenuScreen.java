@@ -88,7 +88,7 @@ public final class ModuleMenuScreen extends Screen {
         }
         search.visible=!settings;if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.1",right-48,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.11",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -164,7 +164,9 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(dragging&&event.button()==0){left=(int)Math.round(event.x()-offsetX);top=(int)Math.round(event.y()-offsetY);clamp();return true;}
+        if(dragging&&event.button()==0){left=(int)Math.round(event.x()-offsetX);top=(int)Math.round(event.y()-offsetY);clamp();
+            if(search!=null){search.setX(left+139);search.setY(top+51);}
+            return true;}
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
