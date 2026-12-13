@@ -1,0 +1,69 @@
+package dev.oversight.visuals.cosmetic;
+
+import dev.oversight.visuals.OversightVisualsClient;
+import dev.oversight.visuals.module.Module;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.OverlayTexture;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Blocks;
+import com.mojang.blaze3d.vertex.PoseStack;
+
+public final class SantaHatLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private static final int RED = 0xFFD52B35;
+    private static final int WHITE = 0xFFFFFFFF;
+
+    private final ModelPart brim;
+    private final ModelPart crownLower;
+    private final ModelPart crownTip;
+    private final ModelPart pom;
+
+    public SantaHatLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, ModelPart root) {
+        super(parent);
+        this.brim = root.getChild("brim");
+        this.crownLower = root.getChild("crown_lower");
+        this.crownTip = root.getChild("crown_tip");
+        this.pom = root.getChild("pom");
+    }
+
+    @Override
+    public void submit(PoseStack poseStack, SubmitNodeCollector queue, int light,
+                       AvatarRenderState state, float limbAngle, float limbDistance) {
+        if (!state.showHat || !isEnabled()) {
+            return;
+        }
+
+        Minecraft client = Minecraft.getInstance();
+        TextureAtlasSprite wool = client.getBlockRenderer().getBlockModelShaper()
+                .getParticleIcon(Blocks.WHITE_WOOL.defaultBlockState());
+        RenderType renderType = RenderType.entityCutoutNoCull(wool.atlasLocation());
+
+        poseStack.pushPose();
+        getParentModel().head.translateAndRotate(poseStack);
+
+        queue.submitModelPart(brim, poseStack, renderType, light, OverlayTexture.NO_OVERLAY,
+                wool, false, false, WHITE, null, 0);
+        queue.submitModelPart(crownLower, poseStack, renderType, light, OverlayTexture.NO_OVERLAY,
+                wool, false, false, RED, null, 0);
+        queue.submitModelPart(crownTip, poseStack, renderType, light, OverlayTexture.NO_OVERLAY,
+                wool, false, false, RED, null, 0);
+        queue.submitModelPart(pom, poseStack, renderType, light, OverlayTexture.NO_OVERLAY,
+                wool, false, false, WHITE, null, 0);
+
+        poseStack.popPose();
+    }
+
+    private static boolean isEnabled() {
+        return OversightVisualsClient.getModuleManager() != null
+                && OversightVisualsClient.getModuleManager().get("santa_hat")
+                .map(Module::isEnabled)
+                .orElse(false);
+    }
+}
