@@ -1,7 +1,6 @@
 package dev.oversight.visuals.module;
 
 import net.minecraft.client.Minecraft;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -23,20 +22,18 @@ public final class ModuleManager {
         return Optional.ofNullable(modules.get(id.toLowerCase(Locale.ROOT)));
     }
 
-    public Collection<Module> getAll() {
-        return Collections.unmodifiableCollection(modules.values());
-    }
+    public Collection<Module> getAll() { return Collections.unmodifiableCollection(modules.values()); }
 
     public Collection<Module> getByCategory(Category category) {
-        return modules.values().stream()
-                .filter(module -> module.getCategory() == category)
-                .toList();
+        return modules.values().stream().filter(module -> module.getCategory() == category).toList();
     }
 
     public void registerDefaults() {
         register(new Module("watermark", "Watermark", "Displays the client name on screen.", Category.VISUALS) { });
         register(new Module("custom_crosshair", "Custom Crosshair", "Replaces the vanilla crosshair with a compact violet design.", Category.VISUALS) { });
         register(new Module("dot_crosshair", "Dot Crosshair", "Displays a small centered dot instead of the vanilla crosshair.", Category.VISUALS) { });
+        register(new Module("hit_color", "Hit Color", "Briefly outlines the living entity you hit.", Category.VISUALS) { });
+        register(new Module("hit_particles", "Hit Particles", "Spawns visual critical particles around a hit target.", Category.VISUALS) { });
 
         register(new Module("fps_counter", "FPS Counter", "Displays the current frame rate.", Category.HUD) { });
         register(new Module("coordinates", "Coordinates", "Displays your current XYZ position.", Category.HUD) { });
@@ -46,22 +43,21 @@ public final class ModuleManager {
         register(new Module("ping_display", "Ping Display", "Displays your current server latency in milliseconds.", Category.HUD) { });
         register(new Module("biome_display", "Biome Display", "Displays the name of the biome you are standing in.", Category.HUD) { });
         register(new Module("local_clock", "Local Clock", "Displays your computer's local time.", Category.HUD) { });
+        register(new Module("hit_marker", "Hit Marker", "Shows a brief marker when you swing at a living target.", Category.HUD) { });
+        register(new Module("target_hud", "Target HUD", "Displays the last attacked living target and its health.", Category.HUD) { });
 
         register(new Module("pulse_watermark", "Pulse Watermark", "Animates the watermark with a soft brightness pulse.", Category.ANIMATIONS) { });
         register(new Module("rainbow_crosshair", "Rainbow Crosshair", "Animates the crosshair through a smooth color cycle.", Category.ANIMATIONS) { });
+        register(new Module("hit_sound", "Hit Sound", "Plays a local sound when attacking a living target.", Category.ANIMATIONS) { });
 
         register(new Module("reduced_weather", "Reduced Weather", "Temporarily minimizes the weather rendering radius.", Category.RENDER) {
             private Integer previous;
-
-            @Override
-            protected void onEnable() {
+            @Override protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
                 previous = client.options.weatherRadius().get();
                 client.options.weatherRadius().set(0);
             }
-
-            @Override
-            protected void onDisable() {
+            @Override protected void onDisable() {
                 if (previous != null) {
                     Minecraft.getInstance().options.weatherRadius().set(previous);
                     previous = null;
@@ -70,28 +66,27 @@ public final class ModuleManager {
         });
         register(new Module("no_entity_shadows", "No Entity Shadows", "Temporarily disables entity shadows.", Category.RENDER) {
             private Boolean previous;
-
-            @Override
-            protected void onEnable() {
+            @Override protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
                 previous = client.options.entityShadows().get();
                 client.options.entityShadows().set(false);
             }
-
-            @Override
-            protected void onDisable() {
+            @Override protected void onDisable() {
                 if (previous != null) {
                     Minecraft.getInstance().options.entityShadows().set(previous);
                     previous = null;
                 }
             }
         });
+        register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
 
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
 
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
         register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
         register(new Module("golden_crown", "Golden Crown", "Adds a gold pixel-style crown to player models.", Category.COSMETIC) { });
+        register(new Module("player_trails", "Player Trails", "Leaves a subtle particle trail behind your player.", Category.COSMETIC) { });
+        register(new Module("china_hat", "China Hat", "Creates a small decorative particle halo above your head.", Category.COSMETIC) { });
 
         register(new Module("server_info", "Server Info", "Displays the current multiplayer server name and address.", Category.SERVER) { });
     }
