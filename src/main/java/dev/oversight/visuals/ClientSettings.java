@@ -71,7 +71,11 @@ public final class ClientSettings {
     public static int animationSmoothness(){load();return animationSmoothness;}
     public static int animationIntensity(){load();return animationIntensity;}
     public static float interfaceScale(){load();return interfaceScale;}
-    public static void cycleInterfaceScale(){interfaceScale=interfaceScale>=1.25f?0.75f:Math.round((interfaceScale+0.05f)*100.0f)/100.0f;save();}
+    public static void cycleInterfaceScale(){setInterfaceScale(interfaceScale>=1.25f?0.75f:interfaceScale+0.05f);}
+    public static void decreaseInterfaceScale(){setInterfaceScale(interfaceScale-0.05f);}
+    public static void increaseInterfaceScale(){setInterfaceScale(interfaceScale+0.05f);}
+    public static void resetInterfaceScale(){setInterfaceScale(1.0f);}
+    public static void setInterfaceScale(float value){interfaceScale=Math.round(clampScale(value)*100.0f)/100.0f;save();}
     public static void cycleAnimationSpeed(){animationSpeed=animationSpeed%5+1;save();}
     public static void cycleAnimationSmoothness(){animationSmoothness=animationSmoothness%5+1;save();}
     public static void cycleAnimationIntensity(){animationIntensity=animationIntensity%5+1;save();}
