@@ -21,6 +21,9 @@ public final class ClientSettings {
     private static float interfaceScale=1.0f;
     private static int trailStyle=0, pearlStyle=0, trailWidth=2, pearlWidth=2;
     private static int trailColor=0xFF9B5CFF, pearlColor=0xFF65E8FF;
+    private static final int[] DOT_COLORS={0xFFE6B7FF,0xFF55D6FF,0xFFFF72B6,0xFF7CFF9B,0xFFFFC45C,0xFFFFFFFF,0xFFFF5555};
+    private static int dotCrosshairRadius=1, dotCrosshairColor=0xFFE6B7FF;
+    private static boolean dotCrosshairGradient=false, dotCrosshairRainbowPulse=false;
     private static boolean loaded;
 
     private ClientSettings() { }
@@ -50,6 +53,10 @@ public final class ClientSettings {
             pearlWidth=clampWidth(parseInt(VALUES.getProperty("pearlWidth"),2));
             trailColor=parseColor(VALUES.getProperty("trailColor"),trailColor);
             pearlColor=parseColor(VALUES.getProperty("pearlColor"),pearlColor);
+            dotCrosshairRadius=Math.max(0,Math.min(3,parseInt(VALUES.getProperty("dotCrosshairRadius"),1)));
+            dotCrosshairColor=parseColor(VALUES.getProperty("dotCrosshairColor"),dotCrosshairColor);
+            dotCrosshairGradient=Boolean.parseBoolean(VALUES.getProperty("dotCrosshairGradient","false"));
+            dotCrosshairRainbowPulse=Boolean.parseBoolean(VALUES.getProperty("dotCrosshairRainbowPulse","false"));
         } catch(IOException ignored) { }
     }
 
@@ -74,6 +81,10 @@ public final class ClientSettings {
         VALUES.setProperty("pearlWidth",Integer.toString(pearlWidth));
         VALUES.setProperty("trailColor",Integer.toUnsignedString(trailColor));
         VALUES.setProperty("pearlColor",Integer.toUnsignedString(pearlColor));
+        VALUES.setProperty("dotCrosshairRadius",Integer.toString(dotCrosshairRadius));
+        VALUES.setProperty("dotCrosshairColor",Integer.toUnsignedString(dotCrosshairColor));
+        VALUES.setProperty("dotCrosshairGradient",Boolean.toString(dotCrosshairGradient));
+        VALUES.setProperty("dotCrosshairRainbowPulse",Boolean.toString(dotCrosshairRainbowPulse));
         try {
             Files.createDirectories(FILE.getParent());
             try(OutputStream out=Files.newOutputStream(FILE)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
@@ -122,6 +133,14 @@ public final class ClientSettings {
     public static void cyclePearlWidth(){pearlWidth=pearlWidth%4+1;save();}
     public static void cycleTrailColor(){trailColor=next(WATERMARK_COLORS,trailColor);save();}
     public static void cyclePearlColor(){pearlColor=next(WATERMARK_COLORS,pearlColor);save();}
+    public static int dotCrosshairRadius(){load();return dotCrosshairRadius;}
+    public static int dotCrosshairColor(){load();return dotCrosshairColor;}
+    public static boolean dotCrosshairGradient(){load();return dotCrosshairGradient;}
+    public static boolean dotCrosshairRainbowPulse(){load();return dotCrosshairRainbowPulse;}
+    public static void cycleDotCrosshairRadius(){dotCrosshairRadius=(dotCrosshairRadius+1)%4;save();}
+    public static void cycleDotCrosshairColor(){dotCrosshairColor=next(DOT_COLORS,dotCrosshairColor);save();}
+    public static void toggleDotCrosshairGradient(){dotCrosshairGradient=!dotCrosshairGradient;save();}
+    public static void toggleDotCrosshairRainbowPulse(){dotCrosshairRainbowPulse=!dotCrosshairRainbowPulse;save();}
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
     private static int clampMode(int value){return Math.max(0,Math.min(3,value));}
     private static int clampWidth(int value){return Math.max(1,Math.min(4,value));}
