@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "oversight_visuals",
+  "version": "${version}",
+  "name": "OVERSIGHT VISUALS",
+  "description": "A modular visual client for Minecraft, built with Fabric.",
+  "authors": ["QuantumSystemX"],
+  "contact": {
+    "sources": "https://github.com/QuantumSystemX/OVERSIGHT-VISUALS"
+  },
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.oversight.visuals.OversightVisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
