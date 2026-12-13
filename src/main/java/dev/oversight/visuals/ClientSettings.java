@@ -18,6 +18,8 @@ public final class ClientSettings {
     private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelX=-1, panelY=-1;
     private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
     private static float interfaceScale=1.0f;
+    private static int trailStyle=0, pearlStyle=0, trailWidth=2, pearlWidth=2;
+    private static int trailColor=0xFF9B5CFF, pearlColor=0xFF65E8FF;
     private static boolean loaded;
 
     private ClientSettings() { }
@@ -37,6 +39,12 @@ public final class ClientSettings {
             animationSmoothness=clampSetting(parseInt(VALUES.getProperty("animationSmoothness"),3));
             animationIntensity=clampSetting(parseInt(VALUES.getProperty("animationIntensity"),3));
             interfaceScale=clampScale(parseFloat(VALUES.getProperty("interfaceScale"),1.0f));
+            trailStyle=clampMode(parseInt(VALUES.getProperty("trailStyle"),0));
+            pearlStyle=clampMode(parseInt(VALUES.getProperty("pearlStyle"),0));
+            trailWidth=clampWidth(parseInt(VALUES.getProperty("trailWidth"),2));
+            pearlWidth=clampWidth(parseInt(VALUES.getProperty("pearlWidth"),2));
+            trailColor=parseColor(VALUES.getProperty("trailColor"),trailColor);
+            pearlColor=parseColor(VALUES.getProperty("pearlColor"),pearlColor);
         } catch(IOException ignored) { }
     }
 
@@ -51,6 +59,12 @@ public final class ClientSettings {
         VALUES.setProperty("animationSmoothness",Integer.toString(animationSmoothness));
         VALUES.setProperty("animationIntensity",Integer.toString(animationIntensity));
         VALUES.setProperty("interfaceScale",Float.toString(interfaceScale));
+        VALUES.setProperty("trailStyle",Integer.toString(trailStyle));
+        VALUES.setProperty("pearlStyle",Integer.toString(pearlStyle));
+        VALUES.setProperty("trailWidth",Integer.toString(trailWidth));
+        VALUES.setProperty("pearlWidth",Integer.toString(pearlWidth));
+        VALUES.setProperty("trailColor",Integer.toUnsignedString(trailColor));
+        VALUES.setProperty("pearlColor",Integer.toUnsignedString(pearlColor));
         try {
             Files.createDirectories(FILE.getParent());
             try(OutputStream out=Files.newOutputStream(FILE)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
@@ -79,7 +93,21 @@ public final class ClientSettings {
     public static void cycleAnimationSpeed(){animationSpeed=animationSpeed%5+1;save();}
     public static void cycleAnimationSmoothness(){animationSmoothness=animationSmoothness%5+1;save();}
     public static void cycleAnimationIntensity(){animationIntensity=animationIntensity%5+1;save();}
+    public static int trailStyle(){load();return trailStyle;}
+    public static int pearlStyle(){load();return pearlStyle;}
+    public static int trailWidth(){load();return trailWidth;}
+    public static int pearlWidth(){load();return pearlWidth;}
+    public static int trailColor(){load();return trailColor;}
+    public static int pearlColor(){load();return pearlColor;}
+    public static void cycleTrailStyle(){trailStyle=(trailStyle+1)%4;save();}
+    public static void cyclePearlStyle(){pearlStyle=(pearlStyle+1)%4;save();}
+    public static void cycleTrailWidth(){trailWidth=trailWidth%4+1;save();}
+    public static void cyclePearlWidth(){pearlWidth=pearlWidth%4+1;save();}
+    public static void cycleTrailColor(){trailColor=next(WATERMARK_COLORS,trailColor);save();}
+    public static void cyclePearlColor(){pearlColor=next(WATERMARK_COLORS,pearlColor);save();}
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
+    private static int clampMode(int value){return Math.max(0,Math.min(3,value));}
+    private static int clampWidth(int value){return Math.max(1,Math.min(4,value));}
     private static float clampScale(float value){return Math.max(0.50f,Math.min(1.25f,value));}
     private static float parseFloat(String value,float fallback){try{return value==null?fallback:Float.parseFloat(value);}catch(NumberFormatException ignored){return fallback;}}
 
