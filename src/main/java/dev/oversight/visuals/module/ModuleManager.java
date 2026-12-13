@@ -52,5 +52,12 @@ public final class ModuleManager {
                 "Displays your current XYZ position.",
                 Category.HUD
         ) { });
+
+        register(new Module(
+                "armor_hud",
+                "Armor HUD",
+                "Displays equipped armor and remaining durability.",
+                Category.HUD
+        ) { });
     }
 }
