@@ -255,6 +255,49 @@ public final class AnimationFeatureController {
             Vec3 propC = modelPoint(center, forward, side, up, -1.08, -0.025, -0.28);
             Vec3 propD = modelPoint(center, forward, side, up, -1.08, 0.025, 0.28);
             droneQuad(pose, fill, propA, propC, propD, propB, 130, 132, 138);
+
+            // Faceted nose section and tapered front fairing.
+            Vec3 noseTip = modelPoint(center, forward, side, up, 1.19, 0.0, 0.0);
+            Vec3 noseTop = modelPoint(center, forward, side, up, 0.78, 0.0, 0.105);
+            Vec3 noseLeft = modelPoint(center, forward, side, up, 0.78, -0.105, 0.0);
+            Vec3 noseRight = modelPoint(center, forward, side, up, 0.78, 0.105, 0.0);
+            Vec3 noseBottom = modelPoint(center, forward, side, up, 0.78, 0.0, -0.075);
+            droneQuad(pose, fill, noseTip, noseLeft, noseTop, noseTop, 73, 76, 80);
+            droneQuad(pose, fill, noseTip, noseTop, noseRight, noseRight, 88, 91, 95);
+            droneQuad(pose, fill, noseTip, noseRight, noseBottom, noseBottom, 42, 44, 48);
+            droneQuad(pose, fill, noseTip, noseBottom, noseLeft, noseLeft, 35, 37, 41);
+
+            // Matte olive-gray access panels and subtle wing control-surface breaks.
+            Vec3 leftPanelA = modelPoint(center, forward, side, up, 0.05, -0.16, 0.052);
+            Vec3 leftPanelB = modelPoint(center, forward, side, up, -0.52, -0.92, 0.052);
+            Vec3 leftPanelC = modelPoint(center, forward, side, up, -0.66, -0.78, 0.052);
+            Vec3 leftPanelD = modelPoint(center, forward, side, up, -0.12, -0.12, 0.052);
+            droneQuad(pose, fill, leftPanelA, leftPanelB, leftPanelC, leftPanelD, 66, 70, 63);
+            Vec3 rightPanelA = modelPoint(center, forward, side, up, 0.05, 0.16, 0.052);
+            Vec3 rightPanelB = modelPoint(center, forward, side, up, -0.12, 0.12, 0.052);
+            Vec3 rightPanelC = modelPoint(center, forward, side, up, -0.66, 0.78, 0.052);
+            Vec3 rightPanelD = modelPoint(center, forward, side, up, -0.52, 0.92, 0.052);
+            droneQuad(pose, fill, rightPanelA, rightPanelB, rightPanelC, rightPanelD, 61, 65, 59);
+
+            // Rear pusher-motor housing and propeller hub.
+            Vec3 hubFront = modelPoint(center, forward, side, up, -0.96, 0.0, 0.0);
+            Vec3 hubBack = modelPoint(center, forward, side, up, -1.19, 0.0, 0.0);
+            Vec3 hubTop = modelPoint(center, forward, side, up, -1.08, 0.0, 0.105);
+            Vec3 hubBottom = modelPoint(center, forward, side, up, -1.08, 0.0, -0.105);
+            Vec3 hubLeft = modelPoint(center, forward, side, up, -1.08, -0.105, 0.0);
+            Vec3 hubRight = modelPoint(center, forward, side, up, -1.08, 0.105, 0.0);
+            droneQuad(pose, fill, hubFront, hubTop, hubLeft, hubLeft, 96, 98, 102);
+            droneQuad(pose, fill, hubFront, hubRight, hubTop, hubTop, 81, 83, 87);
+            droneQuad(pose, fill, hubFront, hubBottom, hubRight, hubRight, 48, 50, 54);
+            droneQuad(pose, fill, hubFront, hubLeft, hubBottom, hubBottom, 43, 45, 49);
+            droneQuad(pose, fill, hubBack, hubTop, hubRight, hubRight, 57, 59, 63);
+
+            // Small top-side antenna fairings and restrained surface details.
+            Vec3 antennaBaseA = modelPoint(center, forward, side, up, -0.18, -0.07, 0.105);
+            Vec3 antennaBaseB = modelPoint(center, forward, side, up, -0.38, -0.07, 0.105);
+            Vec3 antennaTipA = modelPoint(center, forward, side, up, -0.18, -0.07, 0.19);
+            Vec3 antennaTipB = modelPoint(center, forward, side, up, -0.38, -0.07, 0.19);
+            droneQuad(pose, fill, antennaBaseA, antennaTipA, antennaTipB, antennaBaseB, 91, 93, 86);
         }
 
         if (outline != null) {
@@ -268,6 +311,24 @@ public final class AnimationFeatureController {
             Vec3 propLeft = modelPoint(center, forward, side, up, -1.08, -0.28, 0.0);
             Vec3 propRight = modelPoint(center, forward, side, up, -1.08, 0.28, 0.0);
             droneLine(pose, outline, propLeft, propRight, 175, 177, 184);
+            Vec3 noseTip = modelPoint(center, forward, side, up, 1.19, 0.0, 0.0);
+            Vec3 noseRingTop = modelPoint(center, forward, side, up, 0.78, 0.0, 0.105);
+            Vec3 noseRingLeft = modelPoint(center, forward, side, up, 0.78, -0.105, 0.0);
+            Vec3 noseRingRight = modelPoint(center, forward, side, up, 0.78, 0.105, 0.0);
+            Vec3 noseRingBottom = modelPoint(center, forward, side, up, 0.78, 0.0, -0.075);
+            droneLine(pose, outline, noseTip, noseRingTop, 118, 120, 124);
+            droneLine(pose, outline, noseTip, noseRingLeft, 105, 107, 111);
+            droneLine(pose, outline, noseTip, noseRingRight, 125, 127, 131);
+            droneLine(pose, outline, noseTip, noseRingBottom, 95, 97, 101);
+            droneLine(pose, outline,
+                    modelPoint(center, forward, side, up, -0.96, 0.0, 0.0),
+                    modelPoint(center, forward, side, up, -1.19, 0.0, 0.0), 155, 157, 162);
+            droneLine(pose, outline,
+                    modelPoint(center, forward, side, up, -0.52, -0.92, 0.055),
+                    modelPoint(center, forward, side, up, -0.66, -0.78, 0.055), 91, 94, 86);
+            droneLine(pose, outline,
+                    modelPoint(center, forward, side, up, -0.52, 0.92, 0.055),
+                    modelPoint(center, forward, side, up, -0.66, 0.78, 0.055), 91, 94, 86);
         }
     }
 
