@@ -8,11 +8,19 @@
   "module.oversight_visuals.dot_crosshair": "Точечный прицел",
   "module.oversight_visuals.biome_display": "Отображение биома",
   "module.oversight_visuals.local_clock": "Локальное время",
-  "module.oversight_visuals.pulse_watermark": "Пульсация водяного знака",
+  "module.oversight_visuals.pulse_watermark": "Пульсация ватермарка",
   "module.oversight_visuals.rainbow_crosshair": "Радужный прицел",
   "module.oversight_visuals.reduced_weather": "Меньше погодных эффектов",
   "module.oversight_visuals.no_entity_shadows": "Отключить тени сущностей",
   "module.oversight_visuals.auto_sprint": "Автобег",
   "module.oversight_visuals.golden_crown": "Золотая корона",
-  "module.oversight_visuals.server_info": "Информация о сервере"
+  "module.oversight_visuals.server_info": "Информация о сервере",
+  "module.oversight_visuals.hit_color": "Цвет при попадании",
+  "module.oversight_visuals.hit_particles": "Частицы при попадании",
+  "module.oversight_visuals.hit_sound": "Звук попадания",
+  "module.oversight_visuals.hit_marker": "Маркер попадания",
+  "module.oversight_visuals.target_hud": "Интерфейс цели",
+  "module.oversight_visuals.hitbox_highlight": "Подсветка хитбокса",
+  "module.oversight_visuals.player_trails": "След игрока",
+  "module.oversight_visuals.china_hat": "Китайская шляпа"
 }
