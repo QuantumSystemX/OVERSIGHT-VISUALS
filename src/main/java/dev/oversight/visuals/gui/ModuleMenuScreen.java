@@ -15,7 +15,7 @@ import java.util.Locale;
 import org.lwjgl.glfw.GLFW;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int W=400,H=370,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
+    private static final int W=400,H=500,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
     private boolean settings,dragging;
@@ -137,11 +137,20 @@ public final class ModuleMenuScreen extends Screen {
         setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
         setting(g,x,top+279,tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
         setting(g,x,top+298,tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
-        g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,top+317,TEXT,false);
-        scaleButton(g,x+4,top+335,"−");
-        scaleButton(g,x+48,top+335,"+");
-        scaleButton(g,x+92,top+335,"100%");
+        setting(g,x,top+326,tr("Стиль следа: ","Trail style: ")+styleName(ClientSettings.trailStyle()));
+        setting(g,x,top+345,tr("Ширина следа: ","Trail width: ")+ClientSettings.trailWidth());
+        setting(g,x,top+364,tr("Цвет следа","Trail color"));
+        setting(g,x,top+383,tr("Стиль жемчуга: ","Pearl style: ")+styleName(ClientSettings.pearlStyle()));
+        setting(g,x,top+402,tr("Ширина жемчуга: ","Pearl width: ")+ClientSettings.pearlWidth());
+        setting(g,x,top+421,tr("Цвет жемчуга","Pearl color"));
+        g.fill(x,top+443,x+24,top+459,ClientSettings.trailColor());
+        g.fill(x+31,top+443,x+55,top+459,ClientSettings.pearlColor());
+        g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,top+451,TEXT,false);
+        scaleButton(g,x+4,top+468,"−");
+        scaleButton(g,x+48,top+468,"+");
+        scaleButton(g,x+92,top+468,"100%");
     }
+    private String styleName(int style){return switch(style){case 1->tr("Радуга","Rainbow");case 2->tr("Пульсация","Pulse");case 3->tr("Затухание","Fade");default->tr("Линия","Line");};}
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
     private void scaleButton(GuiGraphics g,int x,int y,String label){
         int w=label.equals("100%")?48:38;
@@ -266,7 +275,7 @@ public final class ModuleMenuScreen extends Screen {
             double minusLeft=screenX(left+143), minusRight=screenX(left+181);
             double plusLeft=screenX(left+187), plusRight=screenX(left+225);
             double resetLeft=screenX(left+231), resetRight=screenX(left+279);
-            double buttonsTop=screenY(top+335), buttonsBottom=screenY(top+354);
+            double buttonsTop=screenY(top+468), buttonsBottom=screenY(top+487);
             if(rawY>=buttonsTop-5 && rawY<=buttonsBottom+5){
                 if(rawX>=minusLeft-5 && rawX<=minusRight+5)ClientSettings.decreaseInterfaceScale();
                 else if(rawX>=plusLeft-5 && rawX<=plusRight+5)ClientSettings.increaseInterfaceScale();
