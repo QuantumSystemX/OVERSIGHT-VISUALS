@@ -2,6 +2,7 @@ package dev.oversight.visuals;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
+import dev.oversight.visuals.cosmetic.CosmeticRenderer;
 import dev.oversight.visuals.gui.ModuleMenuScreen;
 import dev.oversight.visuals.hud.HudFeatureRenderer;
 import dev.oversight.visuals.module.ModuleManager;
@@ -23,6 +24,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         moduleManager.registerDefaults();
 
         HudFeatureRenderer.register();
+        CosmeticRenderer.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
