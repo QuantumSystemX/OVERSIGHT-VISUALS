@@ -42,6 +42,8 @@ public final class ModuleMenuScreen extends Screen {
         return manager.getByCategory(category).stream().filter(m->q.isEmpty()
                 ||m.getName().toLowerCase(Locale.ROOT).contains(q)
                 ||m.getDescription().toLowerCase(Locale.ROOT).contains(q)
+                ||moduleName(m).toLowerCase(Locale.ROOT).contains(q)
+                ||moduleDescription(m).toLowerCase(Locale.ROOT).contains(q)
                 ||m.getId().contains(q)).toList();
     }
 
@@ -57,7 +59,7 @@ public final class ModuleMenuScreen extends Screen {
         g.fill(left,top,right,top+3,ACCENT);
         g.fill(left,top+42,right,top+43,0x553F3A50);
         g.drawString(font,"OVERSIGHT",left+14,top+12,TEXT,false);
-        g.drawString(font,"VISUALS / CLIENT",left+14,top+26,MUTED,false);
+        g.drawString(font,tr("КЛИЕНТСКИЙ МОДУЛЬ","VISUALS / CLIENT"),left+14,top+26,MUTED,false);
         g.drawString(font,tr("ПЕРЕТАСКИВАЙ ЗДЕСЬ","DRAG HERE"),left+264,top+17,MUTED,false);
 
         int cy=top+55;
@@ -99,7 +101,6 @@ public final class ModuleMenuScreen extends Screen {
                 int thumbTop=trackTop+(trackHeight-thumbHeight)*scrollOffset/maxScroll;
                 g.fill(right-8,trackTop,right-5,trackBottom,0x665D566A);
                 g.fill(right-8,thumbTop,right-5,thumbTop+thumbHeight,ACCENT);
-                g.drawString(font,tr("Прокрутка: колёсико мыши","Scroll: mouse wheel"),x,bottom-17,MUTED,false);
             }
         }
         search.visible=!settings;
