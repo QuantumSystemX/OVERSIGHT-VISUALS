@@ -1,6 +1,7 @@
 package dev.oversight.visuals.hud;
 
 import dev.oversight.visuals.OversightVisualsClient;
+import dev.oversight.visuals.ClientSettings;
 import dev.oversight.visuals.module.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
