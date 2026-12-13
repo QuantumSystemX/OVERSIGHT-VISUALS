@@ -10,6 +10,9 @@ import net.minecraft.world.item.ItemStack;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
+import java.awt.Color;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public final class HudFeatureRenderer {
@@ -18,6 +21,7 @@ public final class HudFeatureRenderer {
     private static final int ACCENT = 0xFFB477FF;
     private static final int KEY_IDLE = 0xCC171521;
     private static final int KEY_PRESSED = 0xFF7040B8;
+    private static final DateTimeFormatter CLOCK_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private HudFeatureRenderer() {
     }
@@ -30,7 +34,10 @@ public final class HudFeatureRenderer {
         );
 
         HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanillaCrosshair -> (graphics, tickCounter) -> {
-            if (!enabled("custom_crosshair")) {
+            boolean custom = enabled("custom_crosshair");
+            boolean dot = enabled("dot_crosshair");
+            boolean rainbow = enabled("rainbow_crosshair");
+            if (!custom && !dot && !rainbow) {
                 vanillaCrosshair.render(graphics, tickCounter);
                 return;
             }
@@ -42,12 +49,17 @@ public final class HudFeatureRenderer {
 
             int centerX = client.getWindow().getGuiScaledWidth() / 2;
             int centerY = client.getWindow().getGuiScaledHeight() / 2;
-            int color = 0xFFE6B7FF;
-            graphics.fill(centerX - 1, centerY - 5, centerX + 1, centerY - 2, color);
-            graphics.fill(centerX - 1, centerY + 2, centerX + 1, centerY + 5, color);
-            graphics.fill(centerX - 5, centerY - 1, centerX - 2, centerY + 1, color);
-            graphics.fill(centerX + 2, centerY - 1, centerX + 5, centerY + 1, color);
-            graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFF6D3DAA);
+            int color = rainbow ? rainbowColor() : 0xFFE6B7FF;
+
+            if (dot) {
+                graphics.fill(centerX - 1, centerY - 1, centerX + 2, centerY + 2, color);
+            } else {
+                graphics.fill(centerX - 1, centerY - 5, centerX + 1, centerY - 2, color);
+                graphics.fill(centerX - 1, centerY + 2, centerX + 1, centerY + 5, color);
+                graphics.fill(centerX - 5, centerY - 1, centerX - 2, centerY + 1, color);
+                graphics.fill(centerX + 2, centerY - 1, centerX + 5, centerY + 1, color);
+                graphics.fill(centerX - 1, centerY - 1, centerX + 1, centerY + 1, 0xFF6D3DAA);
+            }
         });
     }
 
@@ -60,7 +72,8 @@ public final class HudFeatureRenderer {
         int y = 8;
 
         if (enabled("watermark")) {
-            graphics.drawString(client.font, "OVERSIGHT", 8, y, ACCENT, true);
+            int watermarkColor = enabled("pulse_watermark") ? pulseColor() : ACCENT;
+            graphics.drawString(client.font, "OVERSIGHT", 8, y, watermarkColor, true);
             y += client.font.lineHeight + 3;
         }
 
@@ -69,14 +82,12 @@ public final class HudFeatureRenderer {
             y += client.font.lineHeight + 3;
         }
 
-        if (enabled("ping_display")) {
-            if (client.getConnection() != null) {
-                var playerInfo = client.getConnection().getPlayerInfo(client.player.getUUID());
-                if (playerInfo != null) {
-                    graphics.drawString(client.font, "Ping: " + playerInfo.getLatency() + " ms",
-                            8, y, ACCENT, true);
-                    y += client.font.lineHeight + 3;
-                }
+        if (enabled("ping_display") && client.getConnection() != null) {
+            var playerInfo = client.getConnection().getPlayerInfo(client.player.getUUID());
+            if (playerInfo != null) {
+                graphics.drawString(client.font, "Ping: " + playerInfo.getLatency() + " ms",
+                        8, y, ACCENT, true);
+                y += client.font.lineHeight + 3;
             }
         }
 
@@ -92,9 +103,31 @@ public final class HudFeatureRenderer {
             y += client.font.lineHeight + 3;
         }
 
+        if (enabled("biome_display")) {
+            String biome = client.level.getBiome(client.player.blockPosition())
+                    .unwrapKey()
+                    .map(key -> key.location().toString())
+                    .orElse("unknown");
+            graphics.drawString(client.font, "Biome: " + biome, 8, y, MUTED, true);
+            y += client.font.lineHeight + 3;
+        }
+
+        if (enabled("local_clock")) {
+            graphics.drawString(client.font, "Time: " + LocalTime.now().format(CLOCK_FORMAT),
+                    8, y, MUTED, true);
+            y += client.font.lineHeight + 3;
+        }
+
         if (enabled("direction_hud")) {
             graphics.drawString(client.font, "Facing: " + getDirection(client.player.getYRot()),
                     8, y, ACCENT, true);
+            y += client.font.lineHeight + 3;
+        }
+
+        if (enabled("server_info") && client.getCurrentServer() != null) {
+            var server = client.getCurrentServer();
+            String serverLine = "Server: " + server.name + " [" + server.ip + "]";
+            graphics.drawString(client.font, serverLine, 8, y, MUTED, true);
         }
 
         if (enabled("armor_hud")) {
@@ -160,6 +193,17 @@ public final class HudFeatureRenderer {
                 y + (height - 8) / 2, textColor, false);
     }
 
+    private static int pulseColor() {
+        double wave = (Math.sin(System.currentTimeMillis() / 420.0) + 1.0) / 2.0;
+        int brightness = 150 + (int) (105 * wave);
+        return 0xFF000000 | (brightness << 16) | (brightness << 8) | 0xFF;
+    }
+
+    private static int rainbowColor() {
+        float hue = (System.currentTimeMillis() % 6000L) / 6000.0F;
+        return 0xFF000000 | (Color.HSBtoRGB(hue, 0.72F, 1.0F) & 0x00FFFFFF);
+    }
+
     private static String getDirection(float yaw) {
         float normalizedYaw = (yaw % 360.0F + 360.0F) % 360.0F;
         int directionIndex = (int) Math.floor((normalizedYaw + 22.5F) / 45.0F) % 8;
@@ -176,8 +220,8 @@ public final class HudFeatureRenderer {
     }
 
     private static boolean enabled(String id) {
-        return OversightVisualsClient.getModuleManager()
-                .get(id)
+        return OversightVisualsClient.getModuleManager() != null
+                && OversightVisualsClient.getModuleManager().get(id)
                 .map(Module::isEnabled)
                 .orElse(false);
     }
