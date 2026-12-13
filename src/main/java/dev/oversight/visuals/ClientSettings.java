@@ -16,6 +16,7 @@ public final class ClientSettings {
     private static final int[] WATERMARK_COLORS = {0xFFB477FF,0xFF55D6FF,0xFFFF72B6,0xFF7CFF9B,0xFFFFC45C,0xFFFFFFFF};
     private static String language="en";
     private static int panelColor=0xF0141420, watermarkColor=0xFFB477FF, panelX=-1, panelY=-1;
+    private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
     private static boolean loaded;
 
     private ClientSettings() { }
@@ -31,6 +32,9 @@ public final class ClientSettings {
             watermarkColor=parseColor(VALUES.getProperty("watermarkColor"),watermarkColor);
             panelX=parseInt(VALUES.getProperty("panelX"),-1);
             panelY=parseInt(VALUES.getProperty("panelY"),-1);
+            animationSpeed=clampSetting(parseInt(VALUES.getProperty("animationSpeed"),3));
+            animationSmoothness=clampSetting(parseInt(VALUES.getProperty("animationSmoothness"),3));
+            animationIntensity=clampSetting(parseInt(VALUES.getProperty("animationIntensity"),3));
         } catch(IOException ignored) { }
     }
 
@@ -41,6 +45,9 @@ public final class ClientSettings {
         VALUES.setProperty("watermarkColor",Integer.toUnsignedString(watermarkColor));
         VALUES.setProperty("panelX",Integer.toString(panelX));
         VALUES.setProperty("panelY",Integer.toString(panelY));
+        VALUES.setProperty("animationSpeed",Integer.toString(animationSpeed));
+        VALUES.setProperty("animationSmoothness",Integer.toString(animationSmoothness));
+        VALUES.setProperty("animationIntensity",Integer.toString(animationIntensity));
         try {
             Files.createDirectories(FILE.getParent());
             try(OutputStream out=Files.newOutputStream(FILE)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
@@ -57,6 +64,13 @@ public final class ClientSettings {
     public static int panelX(){load();return panelX;}
     public static int panelY(){load();return panelY;}
     public static void setPanelPosition(int x,int y){panelX=x;panelY=y;save();}
+    public static int animationSpeed(){load();return animationSpeed;}
+    public static int animationSmoothness(){load();return animationSmoothness;}
+    public static int animationIntensity(){load();return animationIntensity;}
+    public static void cycleAnimationSpeed(){animationSpeed=animationSpeed%5+1;save();}
+    public static void cycleAnimationSmoothness(){animationSmoothness=animationSmoothness%5+1;save();}
+    public static void cycleAnimationIntensity(){animationIntensity=animationIntensity%5+1;save();}
+    private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
 
     private static int next(int[] colors,int current) {
         for(int i=0;i<colors.length;i++)if(colors[i]==current)return colors[(i+1)%colors.length];
