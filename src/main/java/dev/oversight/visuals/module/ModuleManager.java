@@ -132,9 +132,9 @@ public final class ModuleManager {
                 }
             }
         });
-        register(new Module("world_particles", "World Particles", "Adds subtle ambient particles around the player.", Category.RENDER) { });
-        register(new Module("jump_circles", "Jump Circles", "Creates a particle ring when the player jumps.", Category.RENDER) { });
-        register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.RENDER) { });
+        register(new Module("world_particles", "World Particles", "Adds subtle ambient particles around the player.", Category.COSMETIC) { });
+        register(new Module("jump_circles", "Jump Circles", "Creates a particle ring when the player jumps.", Category.COSMETIC) { });
+        register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.COSMETIC) { });
 
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
 
