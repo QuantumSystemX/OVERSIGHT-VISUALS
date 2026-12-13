@@ -92,7 +92,7 @@ public final class ModuleMenuScreen extends Screen {
             List<Module> list=visibleModules();
             int rows=visibleRows();
             scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
-            int listTop=top+79;
+            int listTop=top+90;
             g.enableScissor(left+132,listTop-5,right-10,bottom-26);
             for(int i=scrollOffset;i<Math.min(list.size(),scrollOffset+rows);i++){
                 Module m=list.get(i);
@@ -118,7 +118,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.5.62",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.5.621",right-52,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -242,11 +242,11 @@ public final class ModuleMenuScreen extends Screen {
             default->m.getDescription();
         };
     }
-    private int visibleRows(){return Math.max(1,(H-79-30)/31);}
+    private int visibleRows(){return Math.max(1,(H-90-30)/31);}
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         mouseX=toUiX(mouseX);mouseY=toUiY(mouseY);
-        if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+74&&mouseY<=top+H-26){
+        if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+85&&mouseY<=top+H-26){
             List<Module> list=visibleModules();
             int max=Math.max(0,list.size()-visibleRows());
             if(max>0){
@@ -304,8 +304,8 @@ public final class ModuleMenuScreen extends Screen {
                 List<Module> list=visibleModules();
                 int rows=visibleRows();
                 scrollOffset=Math.max(0,Math.min(scrollOffset,Math.max(0,list.size()-rows)));
-                if(mx>=left+132&&mx<=left+W-10&&my>=top+74&&my<=top+H-26){
-                    int row=(int)((my-(top+79))/31);
+                if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
+                    int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
                     if(row>=0&&row<rows&&index<list.size()){list.get(index).toggle();return true;}
                 }
