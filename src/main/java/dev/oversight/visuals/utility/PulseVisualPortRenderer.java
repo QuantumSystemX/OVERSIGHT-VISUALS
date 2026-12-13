@@ -1,6 +1,7 @@
 package dev.oversight.visuals.utility;
 
 import dev.oversight.visuals.OversightVisualsClient;
+import dev.oversight.visuals.ClientSettings;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -78,11 +79,11 @@ public final class PulseVisualPortRenderer {
         VertexConsumer lines=context.consumers().getBuffer(RenderTypes.linesTranslucent());
 
         if(enabled("player_trails") && PLAYER_TRAIL.size()>1 && !mc.options.getCameraType().isFirstPerson()) {
-            drawPath(lines,matrix,PLAYER_TRAIL,0xFF9B5CFF,0.82f,1.0f);
+            drawStyledPath(lines,matrix,PLAYER_TRAIL,ClientSettings.trailColor(),ClientSettings.trailStyle(),ClientSettings.trailWidth(),0.88f);
         }
         if(enabled("pearl_tracer")) {
             for(ArrayDeque<Vec3> points:PEARLS.values()) {
-                if(points.size()>1) drawPath(lines,matrix,points,0xFF65E8FF,0.92f,1.8f);
+                if(points.size()>1) drawStyledPath(lines,matrix,points,ClientSettings.pearlColor(),ClientSettings.pearlStyle(),ClientSettings.pearlWidth(),0.95f);
             }
         }
         if(enabled("china_hat") && !mc.options.getCameraType().isFirstPerson()) {
@@ -92,11 +93,25 @@ public final class PulseVisualPortRenderer {
         pose.popPose();
     }
 
-    private static void drawPath(VertexConsumer out,Matrix4fc matrix,ArrayDeque<Vec3> points,int color,float alpha,float width) {
-        Vec3 previous=null;
-        for(Vec3 point:points) {
-            if(previous!=null) line(out,matrix,previous,point,color,alpha,width);
-            previous=point;
+    private static void drawStyledPath(VertexConsumer out,Matrix4fc matrix,ArrayDeque<Vec3> points,
+                                           int baseColor,int style,int width,float alpha) {
+        if(points.size()<2)return;
+        List<Vec3> path=new ArrayList<>(points);
+        long now=System.currentTimeMillis();
+        for(int i=1;i<path.size();i++) {
+            float t=(float)i/(path.size()-1);
+            int color=baseColor;
+            float segmentAlpha=alpha;
+            if(style==1) {
+                color=java.awt.Color.HSBtoRGB((t+(now%5000L)/5000.0f)%1.0f,0.78f,1.0f)|0xFF000000;
+            } else if(style==2) {
+                float pulse=0.45f+0.55f*(float)((Math.sin(now/260.0+i*0.18)+1.0)*0.5);
+                segmentAlpha*=pulse;
+            } else if(style==3) {
+                segmentAlpha*=0.18f+0.82f*t;
+            }
+            float thickness=style==2?width*(1.15f):width;
+            line(out,matrix,path.get(i-1),path.get(i),color,segmentAlpha,thickness);
         }
     }
 
