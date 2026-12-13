@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
+import org.lwjgl.glfw.GLFW;
 
 public final class ModuleMenuScreen extends Screen {
     private static final int W=400,H=370,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
@@ -137,9 +138,18 @@ public final class ModuleMenuScreen extends Screen {
         setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
         setting(g,x,top+279,tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
         setting(g,x,top+298,tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
-        setting(g,x,top+317,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%");
+        g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,top+317,TEXT,false);
+        scaleButton(g,x+4,top+335,"−");
+        scaleButton(g,x+48,top+335,"+");
+        scaleButton(g,x+92,top+335,"100%");
     }
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
+    private void scaleButton(GuiGraphics g,int x,int y,String label){
+        int w=label.equals("100%")?48:38;
+        g.fill(x,y,x+w,y+19,0xFF352447);
+        int textWidth=font.width(label);
+        g.drawString(font,label,x+(w-textWidth)/2,y+6,TEXT,false);
+    }
 
     private String categoryName(Category c){
         if(!ClientSettings.russian())return c.getDisplayName();
@@ -265,7 +275,13 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
                 if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationIntensity();return true;}
-                if(my>=top+313&&my<=top+336){ClientSettings.cycleInterfaceScale();clamp();return true;}
+                if(my>=top+335&&my<=top+355){
+                    if(mx>=left+143&&mx<=left+185)ClientSettings.decreaseInterfaceScale();
+                    else if(mx>=left+187&&mx<=left+229)ClientSettings.increaseInterfaceScale();
+                    else if(mx>=left+231&&mx<=left+283)ClientSettings.resetInterfaceScale();
+                    else return true;
+                    clamp();return true;
+                }
             }else if(!settings){
                 List<Module> list=visibleModules();
                 int rows=visibleRows();
@@ -289,6 +305,20 @@ public final class ModuleMenuScreen extends Screen {
     @Override public boolean mouseReleased(MouseButtonEvent event){
         if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
         return super.mouseReleased(event);
+    }
+    @Override public boolean keyPressed(int keyCode,int scanCode,int modifiers){
+        if((modifiers&GLFW.GLFW_MOD_CONTROL)!=0){
+            if(keyCode==GLFW.GLFW_KEY_0||keyCode==GLFW.GLFW_KEY_KP_0){
+                ClientSettings.resetInterfaceScale();clamp();return true;
+            }
+            if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
+                ClientSettings.decreaseInterfaceScale();clamp();return true;
+            }
+            if(keyCode==GLFW.GLFW_KEY_EQUAL||keyCode==GLFW.GLFW_KEY_KP_ADD){
+                ClientSettings.increaseInterfaceScale();clamp();return true;
+            }
+        }
+        return super.keyPressed(keyCode,scanCode,modifiers);
     }
     @Override public boolean isPauseScreen(){return false;}
 }
