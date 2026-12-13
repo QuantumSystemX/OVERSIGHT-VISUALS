@@ -57,6 +57,12 @@ public final class HudFeatureRenderer {
             graphics.drawString(client.font, position, 8, y, MUTED, true);
         }
 
+        if (enabled("direction_hud")) {
+            graphics.drawString(client.font, "Facing: " + getDirection(client.player.getYRot()),
+                    8, y, ACCENT, true);
+            y += client.font.lineHeight + 3;
+        }
+
         if (enabled("armor_hud")) {
             EquipmentSlot[] armorSlots = {
                     EquipmentSlot.HEAD,
@@ -82,6 +88,21 @@ public final class HudFeatureRenderer {
                 armorY += 20;
             }
         }
+    }
+
+    private static String getDirection(float yaw) {
+        float normalizedYaw = (yaw % 360.0F + 360.0F) % 360.0F;
+        int directionIndex = (int) Math.floor((normalizedYaw + 22.5F) / 45.0F) % 8;
+        return switch (directionIndex) {
+            case 0 -> "South";
+            case 1 -> "South-West";
+            case 2 -> "West";
+            case 3 -> "North-West";
+            case 4 -> "North";
+            case 5 -> "North-East";
+            case 6 -> "East";
+            default -> "South-East";
+        };
     }
 
     private static boolean enabled(String id) {
