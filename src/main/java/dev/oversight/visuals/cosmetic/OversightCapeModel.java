@@ -6,7 +6,8 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
-// Cape geometry is oriented directly behind the player; logo pixels remain readable from behind.\npublic final class OversightCapeModel {
+// Cape geometry is oriented directly behind the player; logo pixels remain readable from behind.
+public final class OversightCapeModel {
     private static final String[][] LETTERS = {
             {".##.", "#..#", "#..#", "#..#", "#..#", "#..#", ".##."},
             {"#..#", "#..#", "#..#", "#..#", ".##.", ".##.", "..#."},
