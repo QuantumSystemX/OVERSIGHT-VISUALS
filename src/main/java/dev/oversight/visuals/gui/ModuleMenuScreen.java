@@ -326,17 +326,17 @@ public final class ModuleMenuScreen extends Screen {
     }
     @Override public boolean keyPressed(KeyEvent event){
         int keyCode=event.key();
-        int modifiers=event.modifiers();
-        if((modifiers&GLFW.GLFW_MOD_CONTROL)!=0){
-            if(keyCode==GLFW.GLFW_KEY_0||keyCode==GLFW.GLFW_KEY_KP_0){
-                ClientSettings.resetInterfaceScale();clamp();return true;
-            }
-            if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
-                ClientSettings.decreaseInterfaceScale();clamp();return true;
-            }
-            if(keyCode==GLFW.GLFW_KEY_EQUAL||keyCode==GLFW.GLFW_KEY_KP_ADD){
-                ClientSettings.increaseInterfaceScale();clamp();return true;
-            }
+        // Direct keyboard controls: - decreases, + (Shift+=) increases.
+        if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
+            ClientSettings.decreaseInterfaceScale();clamp();return true;
+        }
+        if(keyCode==GLFW.GLFW_KEY_EQUAL||keyCode==GLFW.GLFW_KEY_KP_ADD){
+            ClientSettings.increaseInterfaceScale();clamp();return true;
+        }
+        // Ctrl+0 remains a quick reset to 100%.
+        if((event.modifiers()&GLFW.GLFW_MOD_CONTROL)!=0
+                &&(keyCode==GLFW.GLFW_KEY_0||keyCode==GLFW.GLFW_KEY_KP_0)){
+            ClientSettings.resetInterfaceScale();clamp();return true;
         }
         return super.keyPressed(event);
     }
