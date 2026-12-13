@@ -91,7 +91,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+51);
         if(search.visible)search.render(g,mx,my,delta);
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.2.2",right-52,bottom-17,MUTED,false);
+        g.drawString(font,"v0.2.21",right-52,bottom-17,MUTED,false);
         g.disableScissor();
     }
 
@@ -136,7 +136,7 @@ public final class ModuleMenuScreen extends Screen {
         return switch(m.getId()){
             case "hit_color"->"Кратко подсвечивает цель после удара";case "hit_particles"->"Частицы вокруг атакованной цели";
             case "hit_sound"->"Локальный звук при атаке";case "hit_marker"->"Маркер при атаке цели";
-            case "target_hud"->"Имя и здоровье последней цели";case "hitbox_highlight"->"Подсвечивает существо под прицелом";case "fps_boost"->"Отключает VSync и повышает лимит FPS без снижения качества";
+            case "target_hud"->"Имя и здоровье последней цели";case "hitbox_highlight"->"Подсвечивает существо под прицелом";case "fps_boost"->"Отключает VSync, не меняя установленный лимит FPS";
             case "player_trails"->"Частицы позади игрока";case "china_hat"->"Декоративное кольцо частиц над головой";
             case "fps_counter"->"Показывает частоту кадров";case "coordinates"->"Показывает координаты XYZ";
             case "ping_display"->"Задержка до сервера в миллисекундах";case "auto_sprint"->"Автоматический бег вперёд";
