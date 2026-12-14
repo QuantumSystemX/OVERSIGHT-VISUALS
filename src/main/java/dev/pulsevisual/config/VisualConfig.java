@@ -32,18 +32,43 @@ public final class VisualConfig {
         crosshairOpacity = clamp(crosshairOpacity, 0.15f, 1.0f);
         crosshairAnimationSpeed = clamp(crosshairAnimationSpeed, 0.1f, 3.0f);
         if (viewModel == null) viewModel = new ViewModel();
+        viewModel.preset = safe(viewModel.preset, "Custom");
+        viewModel.target = safe(viewModel.target, "Both Hands");
         if (viewModel.right == null) viewModel.right = new Hand();
         if (viewModel.left == null) viewModel.left = new Hand();
         viewModel.right.sanitize(); viewModel.left.sanitize();
-        if (swing == null) swing = new Swing(); swing.sanitize();
+        if (swing == null) swing = new Swing();
+        swing.preset = safe(swing.preset, "Vanilla");
+        swing.easing = safe(swing.easing, "Smoothstep");
+        swing.sanitize();
         if(animationRevision<2){swing.preset="Vanilla";animationRevision=2;}
         if(animationRevision<3){weaponEffects=false;trail.enabled=false;animationRevision=3;}
-        if(hit==null)hit=new Hit();hit.sanitize();
-        if (hat == null) hat = new Hat(); hat.sanitize();
-        if (trail == null) trail = new Trail(); trail.sanitize();
-        if (theme == null) theme = new Theme(); theme.sanitize();
-        if (fire == null) fire = new Fire(); fire.sanitize();
-        if (pearl == null) pearl = new Pearl(); pearl.sanitize();
+        if(hit==null)hit=new Hit();
+        hit.particle=safe(hit.particle,"Default");
+        hit.shape=safe(hit.shape,"Burst");
+        hit.sanitize();
+        if (hat == null) hat = new Hat();
+        hat.style=safe(hat.style,"Filled + Outline");
+        hat.sanitize();
+        if (trail == null) trail = new Trail();
+        trail.mode=safe(trail.mode,"Ribbon");
+        trail.sanitize();
+        if (theme == null) theme = new Theme();
+        theme.style=safe(theme.style,"Glass");
+        theme.font=safe(theme.font,"Default");
+        theme.preset=safe(theme.preset,"Dark");
+        theme.sanitize();
+        if (fire == null) fire = new Fire();
+        fire.preset=safe(fire.preset,"Vanilla");
+        fire.sanitize();
+        if (pearl == null) pearl = new Pearl();
+        pearl.mode=safe(pearl.mode,"Smooth Line");
+        pearl.scope=safe(pearl.scope,"Own Pearls");
+        pearl.sanitize();
+    }
+
+    private static String safe(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
     }
 
     private static float clamp(float value, float min, float max) {
