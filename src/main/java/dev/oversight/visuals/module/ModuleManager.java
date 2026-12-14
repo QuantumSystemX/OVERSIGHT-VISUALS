@@ -32,10 +32,8 @@ public final class ModuleManager {
 
     public void registerDefaults() {
         register(new Module("watermark", "Watermark", "Displays the client name on screen.", Category.VISUALS) { });
-        register(new Module("custom_crosshair", "Custom Crosshair", "Replaces the vanilla crosshair with a compact violet design.", Category.VISUALS) { });
         register(new Module("dot_crosshair", "Dot Crosshair", "Displays a small centered dot instead of the vanilla crosshair.", Category.VISUALS) { });
         register(new Module("hit_color", "Hit Color", "Briefly outlines the living entity you hit.", Category.VISUALS) { });
-        register(new Module("hit_particles", "Hit Particles", "Spawns visual critical particles around a hit target.", Category.VISUALS) { });
 
         register(new Module("fps_counter", "FPS Counter", "Displays the current frame rate.", Category.HUD) { });
         register(new Module("coordinates", "Coordinates", "Displays your current XYZ position.", Category.HUD) { });
@@ -85,7 +83,6 @@ public final class ModuleManager {
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
-        register(new Module("pearl_tracer", "Pearl Tracer", "Draws a client-side trail behind ender pearls thrown by you.", Category.RENDER) { });
         register(new Module("fps_boost", "FPS Boost", "Reduces particles, disables clouds and entity shadows, and turns off VSync. Original settings are restored when disabled.", Category.RENDER) {
             private Boolean previousVsync;
             private Boolean previousEntityShadows;
@@ -162,8 +159,6 @@ public final class ModuleManager {
         register(new Module("santa_hat", "Santa Hat", "Wear a festive Santa hat on player models.", Category.COSMETIC) { });
         register(new Module("oversight_cape", "OVERSIGHT Cape", "Purple cape with a pink OVERSIGHT logo.", Category.COSMETIC) { });
         register(new Module("golden_crown", "Golden Crown", "Adds a gold pixel-style crown to player models.", Category.COSMETIC) { });
-        register(new Module("player_trails", "Player Trails", "Leaves a subtle particle trail behind your player.", Category.COSMETIC) { });
-        register(new Module("china_hat", "China Hat", "Creates a small decorative particle halo above your head.", Category.COSMETIC) { });
 
         register(new Module("server_info", "Server Info", "Displays the current multiplayer server name and address.", Category.SERVER) { });
     }
