@@ -69,7 +69,31 @@ public final class ModuleMenuScreen extends Screen {
         drawRoundedPanel(g,left,top,W,H,ClientSettings.panelColor(),ClientSettings.panelRadius());
         int sidebarAlpha=(ClientSettings.panelColor()>>>24)&255;
         g.fill(left+1,top+ClientSettings.panelRadius(),left+SIDE,bottom-ClientSettings.panelRadius(),(Math.max(0,sidebarAlpha-8)<<24)|0x001B1B2A);
-        g.fill(left+ClientSettings.panelRadius(),top,right-ClientSettings.panelRadius(),top+3,ClientSettings.panelAccent());
+        if(ClientSettings.panelStyle()==3){
+            g.fill(left-2,top+ClientSettings.panelRadius(),left+1,bottom-ClientSettings.panelRadius(),0x889B5CFF);
+            g.fill(right-1,top+ClientSettings.panelRadius(),right+2,bottom-ClientSettings.panelRadius(),0x889B5CFF);
+            g.fill(left+ClientSettings.panelRadius(),top-2,right-ClientSettings.panelRadius(),top+1,0xAA9B5CFF);
+            g.fill(left+ClientSettings.panelRadius(),bottom-1,right-ClientSettings.panelRadius(),bottom+2,0xAA9B5CFF);
+        }
+        if(ClientSettings.panelStyle()==4){
+            int innerLeft=left+ClientSettings.panelRadius(),innerRight=right-ClientSettings.panelRadius();
+            int segment=Math.max(1,(innerRight-innerLeft)/24);
+            for(int i=0;i<24;i++){
+                int sx=innerLeft+i*segment;
+                int mix=(int)(155+(100.0*i/23.0));
+                int color=(mix<<24)|((155-(i*70/23))<<16)|((92+(i*100/23))<<8)|255;
+                g.fill(sx,top+3,Math.min(innerRight,sx+segment+1),top+6,color);
+            }
+        } else if(ClientSettings.panelStyle()!=2){
+            g.fill(left+ClientSettings.panelRadius(),top,right-ClientSettings.panelRadius(),top+3,ClientSettings.panelAccent());
+        }
+        if(ClientSettings.panelStyle()==5){
+            int outline=0xCC9B5CFF;
+            g.fill(left,top+ClientSettings.panelRadius(),left+1,bottom-ClientSettings.panelRadius(),outline);
+            g.fill(right-1,top+ClientSettings.panelRadius(),right,bottom-ClientSettings.panelRadius(),outline);
+            g.fill(left+ClientSettings.panelRadius(),top,right-ClientSettings.panelRadius(),top+1,outline);
+            g.fill(left+ClientSettings.panelRadius(),bottom-1,right-ClientSettings.panelRadius(),bottom,outline);
+        }
         g.fill(left,top+42,right,top+43,0x553F3A50);
         g.drawString(font,"OVERSIGHT",left+14,top+12,TEXT,false);
         g.drawString(font,tr("КЛИЕНТСКИЙ МОДУЛЬ","VISUALS / CLIENT"),left+14,top+26,MUTED,false);
@@ -198,7 +222,7 @@ public final class ModuleMenuScreen extends Screen {
         return tr("Цвет","Color");
     }
 
-    private String panelStyleName(int style){return switch(style){case 1->tr("Сплошной","Solid");case 2->tr("Минимализм","Minimal");default->tr("Стекло","Glass");};}
+    private String panelStyleName(int style){return switch(style){case 1->tr("Сплошной","Solid");case 2->tr("Минимализм","Minimal");case 3->tr("Неон","Neon");case 4->tr("Градиент","Gradient");case 5->tr("Контур","Outline");default->tr("Стекло","Glass");};}
     private String styleName(int style){return switch(style){case 1->tr("Радуга","Rainbow");case 2->tr("Пульсация","Pulse");case 3->tr("Затухание","Fade");default->tr("Линия","Line");};}
     private void setting(GuiGraphics g,int x,int y,String label){g.fill(x-5,y-4,left+W-13,y+17,0xFF242331);g.drawString(font,label,x,y+2,TEXT,false);}
     private void scaleButton(GuiGraphics g,int x,int y,String label){
