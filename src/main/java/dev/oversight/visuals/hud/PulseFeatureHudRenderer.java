@@ -27,14 +27,13 @@ public final class PulseFeatureHudRenderer {
         if (client.player == null || client.options.hideGui) return;
 
         if (enabled("watermark")) {
-            graphics.fill(6, 6, 88, 21, 0x990B0A12);
             int color = ClientSettings.watermarkColor();
             if (enabled("pulse_watermark")) {
                 double pulse = (Math.sin(System.currentTimeMillis() / 420.0) + 1.0) / 2.0;
                 int factor = 150 + (int)(105 * pulse);
                 color = 0xFF000000 | (factor << 16) | ((factor * 0xB4 / 255) << 8) | 0xFF;
             }
-            graphics.drawString(client.font, "OVERSIGHT", 8, 8, color, true);
+            graphics.drawString(client.font, "OVERSIGHT", 8, 8, color, false);
         }
 
         if (enabled("hit_marker") && PulseFeatureController.isHitMarkerVisible()) {
