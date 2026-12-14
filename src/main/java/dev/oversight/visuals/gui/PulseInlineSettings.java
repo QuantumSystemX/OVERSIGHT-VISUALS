@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import java.util.List;
 
-/** Inline editor for the original PulseVisual settings, hosted inside OVERSIGHT. */
+/** Inline settings editor for OVERSIGHT modules. */
 final class PulseInlineSettings {
     private static final int PANEL = 0xFF171520;
     private static final int ROW = 0xFF242331;
@@ -66,7 +66,7 @@ final class PulseInlineSettings {
         popupY=py;
         g.fill(x,py,x+w,py+h,PANEL);
         g.fill(x,py,x+w,py+2,ACCENT);
-        g.drawString(font,m.title(),x+8,py+8,TEXT,false);
+        g.drawString(font,sectionTitle(moduleId),x+8,py+8,TEXT,false);
         g.drawString(font,"ESC",x+w-28,py+8,MUTED,false);
         int visible=Math.max(1,(h-34)/rowH);
         int maxScroll=Math.max(0,settings().size()-visible);
@@ -111,7 +111,7 @@ final class PulseInlineSettings {
             int dx=x+w-150, dy=Math.min(maxBottom-dh,py+34);
             g.fill(dx-2,dy-2,dx+148,dy+dh+2,0xFF090810);
             for(int i=0;i<count;i++) {
-                String option=openMode.options[i];
+                String option=ruOption(openMode.options[i]);
                 g.fill(dx,dy+i*20,dx+144,dy+i*20+19,option.equals(openMode.get())?0xFF49315F:ROW);
                 g.drawString(font,option,dx+6,dy+i*20+6,TEXT,false);
             }
@@ -174,6 +174,41 @@ final class PulseInlineSettings {
         int max=Math.max(0,settings().size()-visible);
         scroll=Math.max(0,Math.min(max,scroll-(int)Math.signum(amount)*2));
         return true;
+    }
+
+    private String sectionTitle(String id) {
+        return switch(id) {
+            case "pulse_general" -> "Основные эффекты";
+            case "pulse_view_model" -> "Положение рук";
+            case "pulse_swing" -> "Анимация взмаха";
+            case "pulse_player" -> "Эффекты игрока";
+            case "pulse_trails" -> "Следы";
+            case "pulse_hud" -> "Интерфейс";
+            case "pulse_theme" -> "Оформление";
+            case "pulse_fire" -> "Огонь от первого лица";
+            case "pulse_pearl" -> "След жемчуга Края";
+            default -> "Настройки";
+        };
+    }
+
+    private String ruOption(String value) {
+        return switch(value) {
+            case "Smooth" -> "Плавно";
+            case "Linear" -> "Линейно";
+            case "Vanilla" -> "Стандартно";
+            case "Pulse" -> "Пульсация";
+            case "Rainbow" -> "Радуга";
+            case "Gradient" -> "Градиент";
+            case "Static" -> "Статично";
+            case "Classic" -> "Классический";
+            case "Modern" -> "Современный";
+            case "Circle" -> "Круг";
+            case "Square" -> "Квадрат";
+            case "Line" -> "Линия";
+            case "Off" -> "Выкл.";
+            case "On" -> "Вкл.";
+            default -> value;
+        };
     }
     private String ru(String s) {
         return switch(s) {
@@ -241,6 +276,41 @@ final class PulseInlineSettings {
             case "Intensity" -> "Интенсивность";
             case "Hit particles" -> "Частицы удара";
             case "Hit shape" -> "Форма эффекта";
+            case "Enable" -> "Включить";
+            case "Enabled" -> "Включено";
+            case "Disabled" -> "Отключено";
+            case "Position" -> "Положение";
+            case "Rotation" -> "Вращение";
+            case "Horizontal" -> "По горизонтали";
+            case "Vertical" -> "По вертикали";
+            case "Left hand" -> "Левая рука";
+            case "Right hand" -> "Правая рука";
+            case "Main hand" -> "Основная рука";
+            case "Off hand" -> "Вторая рука";
+            case "Show" -> "Показывать";
+            case "Hide" -> "Скрыть";
+            case "Particles" -> "Частицы";
+            case "Flash" -> "Вспышка";
+            case "Aura" -> "Аура";
+            case "Speed" -> "Скорость";
+            case "Duration" -> "Длительность";
+            case "Strength" -> "Сила";
+            case "Distance" -> "Дистанция";
+            case "Offset X" -> "Смещение X";
+            case "Offset Y" -> "Смещение Y";
+            case "Offset Z" -> "Смещение Z";
+            case "Red" -> "Красный";
+            case "Green" -> "Зелёный";
+            case "Blue" -> "Синий";
+            case "White" -> "Белый";
+            case "Black" -> "Чёрный";
+            case "Default" -> "По умолчанию";
+            case "Classic" -> "Классический";
+            case "Modern" -> "Современный";
+            case "Circle" -> "Круг";
+            case "Square" -> "Квадрат";
+            case "Line" -> "Линия";
+            case "None" -> "Нет";
             default -> s;
         };
     }
