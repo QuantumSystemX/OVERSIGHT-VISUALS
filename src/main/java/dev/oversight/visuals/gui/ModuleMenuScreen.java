@@ -378,7 +378,7 @@ public final class ModuleMenuScreen extends Screen {
             double minusLeft=screenX(left+143), minusRight=screenX(left+181);
             double plusLeft=screenX(left+187), plusRight=screenX(left+225);
             double resetLeft=screenX(left+231), resetRight=screenX(left+279);
-            double buttonsTop=screenY(top+468), buttonsBottom=screenY(top+487);
+            double buttonsTop=screenY(layoutY(top+468)), buttonsBottom=screenY(layoutY(top+487));
             if(rawY>=buttonsTop-5 && rawY<=buttonsBottom+5){
                 if(rawX>=minusLeft-5 && rawX<=minusRight+5)ClientSettings.decreaseInterfaceScale();
                 else if(rawX>=plusLeft-5 && rawX<=plusRight+5)ClientSettings.increaseInterfaceScale();
