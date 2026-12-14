@@ -15,10 +15,11 @@ import java.util.Locale;
 import org.lwjgl.glfw.GLFW;
 
 public final class ModuleMenuScreen extends Screen {
-    private static final int W=400,H=500,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
+    private int W=400,H=500;
+    private static final int SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
-    private boolean settings,dragging,dotSettingsOpen;
+    private boolean settings,dragging,resizing,dotSettingsOpen;
     private final PulseInlineSettings pulseSettings=new PulseInlineSettings();
     private int pulseAnchorY;
     private int scrollOffset;
@@ -32,6 +33,7 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override protected void init(){
         float scale=ClientSettings.interfaceScale();
+        W=ClientSettings.panelWidth();H=ClientSettings.panelHeight();
         left=ClientSettings.panelX()<0?(width-Math.round(W*scale))/2:ClientSettings.panelX();
         top=ClientSettings.panelY()<0?(height-Math.round(H*scale))/2:ClientSettings.panelY();
         clamp();
@@ -41,7 +43,8 @@ public final class ModuleMenuScreen extends Screen {
         addRenderableWidget(search);
     }
 
-    private void clamp(){float s=ClientSettings.interfaceScale();left=Math.max(0,Math.min(left,Math.max(0,width-Math.round(W*s))));top=Math.max(0,Math.min(top,Math.max(0,height-Math.round(H*s))));}
+    private void clamp(){float s=ClientSettings.interfaceScale();W=Math.max(360,Math.min(W,Math.max(360,(int)Math.floor(width/s))));H=Math.max(420,Math.min(H,Math.max(420,(int)Math.floor(height/s))));left=Math.max(0,Math.min(left,Math.max(0,width-Math.round(W*s))));top=Math.max(0,Math.min(top,Math.max(0,height-Math.round(H*s))));}
+    private int layoutY(int base){double factor=Math.min(1.0,Math.max(0.82,(H-50)/450.0));return top+(int)Math.round((base-top)*factor);}
     private double toUiX(double x){return left+(x-left)/ClientSettings.interfaceScale();}
     private double toUiY(double y){return top+(y-top)/ClientSettings.interfaceScale();}
     private int screenX(int x){return Math.round(left+(x-left)*ClientSettings.interfaceScale());}
@@ -58,12 +61,17 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override public void render(GuiGraphics g,int mx,int my,float delta){
         double raw=(System.currentTimeMillis()-openedAt)/220.0;
-        float openProgress=(float)(1.0-Math.pow(1.0-Math.min(1.0,Math.max(0.0,raw)),3.0));
+        float t=(float)Math.min(1.0,Math.max(0.0,raw));
+        float openProgress=t*t*(3.0f-2.0f*t);
+        float animatedScale=0.965f+0.035f*openProgress;
         float uiScale=ClientSettings.interfaceScale();
         int uiMouseX=(int)Math.round(toUiX(mx)),uiMouseY=(int)Math.round(toUiY(my));
         g.pose().pushMatrix();
         g.pose().translate((float)(left*(1.0-uiScale)),(float)(top*(1.0-uiScale)));
         g.pose().scale(uiScale,uiScale);
+        g.pose().translate(W*0.5f,H*0.5f);
+        g.pose().scale(animatedScale,animatedScale);
+        g.pose().translate(-W*0.5f,-H*0.5f);
         g.enableScissor(left,top,left+W,top+Math.max(1,(int)(H*openProgress)));
         int right=left+W,bottom=top+H;
         drawRoundedPanel(g,left,top,W,H,ClientSettings.panelColor(),ClientSettings.panelRadius());
@@ -150,7 +158,9 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.6",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.7",right-60,bottom-17,MUTED,false);
+        int grip=ClientSettings.panelAccent();
+        for(int i=0;i<3;i++)g.fill(right-5-i*4,bottom-3,right-3-i*4,bottom-5,grip);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -170,30 +180,30 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     private void renderSettings(GuiGraphics g,int x){
-        g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),x,top+18,TEXT,false);
-        setting(g,x,top+61,tr("Язык: ","Language: ")+ClientSettings.language().toUpperCase(Locale.ROOT));
-        setting(g,x,top+88,tr("Цвет панели","Panel color"));
-        setting(g,x,top+110,tr("Прозрачность: ","Opacity: ")+ClientSettings.panelAlpha()+"%");
-        setting(g,x,top+132,tr("Стиль: ","Style: ")+panelStyleName(ClientSettings.panelStyle()));
-        setting(g,x,top+154,tr("Скругление: ","Corner radius: ")+ClientSettings.panelRadius());
-        setting(g,x,top+176,tr("Акцентный цвет","Accent color"));
-        g.fill(x+font.width(tr("Акцентный цвет","Accent color"))+7,top+177,x+font.width(tr("Акцентный цвет","Accent color"))+27,top+190,ClientSettings.panelAccent());
-        setting(g,x,top+202,tr("Цвет ватермарка","Watermark color"));
-        setting(g,x,top+221,tr("Следующий цвет ватермарка","Next watermark color"));
-        g.fill(x,top+244,x+24,top+260,ClientSettings.watermarkColor());
-        setting(g,x,top+260,tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
-        setting(g,x,top+279,tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
-        setting(g,x,top+298,tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
-        setting(g,x,top+326,tr("Стиль следа: ","Trail style: ")+styleName(ClientSettings.trailStyle()));
-        setting(g,x,top+345,tr("Ширина следа: ","Trail width: ")+ClientSettings.trailWidth());
-        setting(g,x,top+364,tr("Цвет следа","Trail color"));
-        setting(g,x,top+383,tr("Стиль жемчуга: ","Pearl style: ")+styleName(ClientSettings.pearlStyle()));
-        setting(g,x,top+402,tr("Ширина жемчуга: ","Pearl width: ")+ClientSettings.pearlWidth());
-        setting(g,x,top+421,tr("Цвет жемчуга","Pearl color"));
-        g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,top+451,TEXT,false);
-        scaleButton(g,x+4,top+468,"−");
-        scaleButton(g,x+48,top+468,"+");
-        scaleButton(g,x+92,top+468,"100%");
+        g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),x,layoutY(top+18),TEXT,false);
+        setting(g,x,layoutY(top+61),tr("Язык: ","Language: ")+ClientSettings.language().toUpperCase(Locale.ROOT));
+        setting(g,x,layoutY(top+88),tr("Цвет панели","Panel color"));
+        setting(g,x,layoutY(top+110),tr("Прозрачность: ","Opacity: ")+ClientSettings.panelAlpha()+"%");
+        setting(g,x,layoutY(top+132),tr("Стиль: ","Style: ")+panelStyleName(ClientSettings.panelStyle()));
+        setting(g,x,layoutY(top+154),tr("Скругление: ","Corner radius: ")+ClientSettings.panelRadius());
+        setting(g,x,layoutY(top+176),tr("Акцентный цвет","Accent color"));
+        g.fill(x+font.width(tr("Акцентный цвет","Accent color"))+7,layoutY(top+177),x+font.width(tr("Акцентный цвет","Accent color"))+27,layoutY(top+190),ClientSettings.panelAccent());
+        setting(g,x,layoutY(top+202),tr("Цвет ватермарка","Watermark color"));
+        setting(g,x,layoutY(top+221),tr("Следующий цвет ватермарка","Next watermark color"));
+        g.fill(x,layoutY(top+244),x+24,layoutY(top+260),ClientSettings.watermarkColor());
+        setting(g,x,layoutY(top+260),tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
+        setting(g,x,layoutY(top+279),tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
+        setting(g,x,layoutY(top+298),tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
+        setting(g,x,layoutY(top+326),tr("Стиль следа: ","Trail style: ")+styleName(ClientSettings.trailStyle()));
+        setting(g,x,layoutY(top+345),tr("Ширина следа: ","Trail width: ")+ClientSettings.trailWidth());
+        setting(g,x,layoutY(top+364),tr("Цвет следа","Trail color"));
+        setting(g,x,layoutY(top+383),tr("Стиль жемчуга: ","Pearl style: ")+styleName(ClientSettings.pearlStyle()));
+        setting(g,x,layoutY(top+402),tr("Ширина жемчуга: ","Pearl width: ")+ClientSettings.pearlWidth());
+        setting(g,x,layoutY(top+421),tr("Цвет жемчуга","Pearl color"));
+        g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,layoutY(top+451),TEXT,false);
+        scaleButton(g,x+4,layoutY(top+468),"−");
+        scaleButton(g,x+48,layoutY(top+468),"+");
+        scaleButton(g,x+92,layoutY(top+468),"100%");
     }
     private void renderDotCrosshairSettings(GuiGraphics g,int x) {
         int y=top+119;
@@ -377,6 +387,7 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
+        if(e.button()==0&&mx>=left+W-18&&mx<=left+W&&my>=top+H-18&&my<=top+H){resizing=true;return true;}
         if(e.button()==0 && !settings && pulseSettings.isOpen()) {
             if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+50,top+H-26))return true;
             pulseSettings.close();
@@ -402,23 +413,23 @@ public final class ModuleMenuScreen extends Screen {
             int sy=cy+5;
             if(mx>=left+7&&mx<=left+SIDE-7&&my>=sy&&my<=sy+23){settings=true;return true;}
             if(settings&&mx>=left+134&&mx<=left+W-10){
-                if(my>=top+57&&my<=top+79){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
-                if(my>=top+84&&my<=top+105){ClientSettings.cyclePanelColor();return true;}
-                if(my>=top+106&&my<=top+127){ClientSettings.cyclePanelAlpha();return true;}
-                if(my>=top+128&&my<=top+149){ClientSettings.cyclePanelStyle();return true;}
-                if(my>=top+150&&my<=top+171){ClientSettings.cyclePanelRadius();return true;}
-                if(my>=top+172&&my<=top+193){ClientSettings.cyclePanelAccent();return true;}
-                if(my>=top+217&&my<=top+243){ClientSettings.cycleWatermarkColor();return true;}
-                if(my>=top+256&&my<=top+276){ClientSettings.cycleAnimationSpeed();return true;}
-                if(my>=top+275&&my<=top+295){ClientSettings.cycleAnimationSmoothness();return true;}
-                if(my>=top+294&&my<=top+314){ClientSettings.cycleAnimationIntensity();return true;}
-                if(my>=top+326&&my<=top+344){ClientSettings.cycleTrailStyle();return true;}
-                if(my>=top+345&&my<=top+363){ClientSettings.cycleTrailWidth();return true;}
-                if(my>=top+364&&my<=top+382){ClientSettings.cycleTrailColor();return true;}
-                if(my>=top+383&&my<=top+401){ClientSettings.cyclePearlStyle();return true;}
-                if(my>=top+402&&my<=top+420){ClientSettings.cyclePearlWidth();return true;}
-                if(my>=top+421&&my<=top+439){ClientSettings.cyclePearlColor();return true;}
-                if(my>=top+468&&my<=top+488){
+                if(my>=layoutY(top+57)&&my<=layoutY(top+79)){ClientSettings.toggleLanguage();clearWidgets();init();settings=true;return true;}
+                if(my>=layoutY(top+84)&&my<=layoutY(top+105)){ClientSettings.cyclePanelColor();return true;}
+                if(my>=layoutY(top+106)&&my<=layoutY(top+127)){ClientSettings.cyclePanelAlpha();return true;}
+                if(my>=layoutY(top+128)&&my<=layoutY(top+149)){ClientSettings.cyclePanelStyle();return true;}
+                if(my>=layoutY(top+150)&&my<=layoutY(top+171)){ClientSettings.cyclePanelRadius();return true;}
+                if(my>=layoutY(top+172)&&my<=layoutY(top+193)){ClientSettings.cyclePanelAccent();return true;}
+                if(my>=layoutY(top+217)&&my<=layoutY(top+243)){ClientSettings.cycleWatermarkColor();return true;}
+                if(my>=layoutY(top+256)&&my<=layoutY(top+276)){ClientSettings.cycleAnimationSpeed();return true;}
+                if(my>=layoutY(top+275)&&my<=layoutY(top+295)){ClientSettings.cycleAnimationSmoothness();return true;}
+                if(my>=layoutY(top+294)&&my<=layoutY(top+314)){ClientSettings.cycleAnimationIntensity();return true;}
+                if(my>=layoutY(top+326)&&my<=layoutY(top+344)){ClientSettings.cycleTrailStyle();return true;}
+                if(my>=layoutY(top+345)&&my<=layoutY(top+363)){ClientSettings.cycleTrailWidth();return true;}
+                if(my>=layoutY(top+364)&&my<=layoutY(top+382)){ClientSettings.cycleTrailColor();return true;}
+                if(my>=layoutY(top+383)&&my<=layoutY(top+401)){ClientSettings.cyclePearlStyle();return true;}
+                if(my>=layoutY(top+402)&&my<=layoutY(top+420)){ClientSettings.cyclePearlWidth();return true;}
+                if(my>=layoutY(top+421)&&my<=layoutY(top+439)){ClientSettings.cyclePearlColor();return true;}
+                if(my>=layoutY(top+468)&&my<=layoutY(top+488)){
                     if(mx>=left+143&&mx<=left+185)ClientSettings.decreaseInterfaceScale();
                     else if(mx>=left+187&&mx<=left+229)ClientSettings.increaseInterfaceScale();
                     else if(mx>=left+231&&mx<=left+283)ClientSettings.resetInterfaceScale();
@@ -442,6 +453,7 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
+        if(resizing&&event.button()==0){W=Math.max(360,(int)Math.round(toUiX(event.x())-left));H=Math.max(420,(int)Math.round(toUiY(event.y())-top));clamp();if(search!=null){float s=ClientSettings.interfaceScale();search.setWidth(Math.max(40,Math.round((W-151)*s)));}return true;}
         if(pulseSettings.drag(toUiX(event.x()),left+139))return true;
         if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
             if(search!=null){float s=ClientSettings.interfaceScale();search.setX(left+Math.round(139*s));search.setY(top+Math.round(51*s));search.setWidth(Math.max(40,Math.round((W-151)*s)));}
@@ -450,6 +462,7 @@ public final class ModuleMenuScreen extends Screen {
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
         if(event.button()==0&&pulseSettings.release())return true;
+        if(event.button()==0&&resizing){resizing=false;ClientSettings.setPanelSize(W,H);ClientSettings.setPanelPosition(left,top);return true;}
         if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
         return super.mouseReleased(event);
     }
