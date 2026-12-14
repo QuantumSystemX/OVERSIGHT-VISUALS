@@ -1,5 +1,12 @@
 name: Build
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 on:
   push:
     branches: [ main ]
@@ -28,4 +35,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: oversight-visuals
-          path: build/libs/*.jar
+          path: |
+            build/libs/oversight-visuals-*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-dev.jar
