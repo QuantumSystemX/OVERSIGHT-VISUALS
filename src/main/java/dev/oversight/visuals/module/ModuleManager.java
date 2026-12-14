@@ -83,6 +83,10 @@ public final class ModuleManager {
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
+        register(new Module("xray", "Xray", "Hides unlisted blocks and reveals the blocks in your editable Xray list.", Category.RENDER) {
+            @Override protected void onEnable() { dev.oversight.visuals.utility.XrayController.refresh(); }
+            @Override protected void onDisable() { dev.oversight.visuals.utility.XrayController.refresh(); }
+        });
         register(new Module("fps_boost", "FPS Boost", "Reduces particles, disables clouds and entity shadows, and turns off VSync. Original settings are restored when disabled.", Category.RENDER) {
             private Boolean previousVsync;
             private Boolean previousEntityShadows;
