@@ -15,7 +15,7 @@ public final class ClientSettings {
     private static final int[] PANEL_COLORS = {0x00141420,0x001B2030,0x0022182C,0x001B2928,0x002A2020};
     private static final int[] WATERMARK_COLORS = {0xFFB477FF,0xFF55D6FF,0xFFFF72B6,0xFF7CFF9B,0xFFFFC45C,0xFFFFFFFF};
     private static String language="en";
-    private static int panelColor=0x00141420, watermarkColor=0xFFB477FF, panelAccent=0xFF9B5CFF, panelX=-1, panelY=-1;
+    private static int panelColor=0x00141420, watermarkColor=0xFFB477FF, panelAccent=0xFF9B5CFF, panelX=-1, panelY=-1, panelWidth=400, panelHeight=500;
     private static int panelAlpha=88, panelStyle=0, panelRadius=10;
     private static int animationSpeed=3, animationSmoothness=3, animationIntensity=3;
     private static float interfaceScale=1.0f;
@@ -43,6 +43,8 @@ public final class ClientSettings {
             watermarkColor=parseColor(VALUES.getProperty("watermarkColor"),watermarkColor);
             panelX=parseInt(VALUES.getProperty("panelX"),-1);
             panelY=parseInt(VALUES.getProperty("panelY"),-1);
+            panelWidth=clampPanelWidth(parseInt(VALUES.getProperty("panelWidth"),400));
+            panelHeight=clampPanelHeight(parseInt(VALUES.getProperty("panelHeight"),500));
             animationSpeed=clampSetting(parseInt(VALUES.getProperty("animationSpeed"),3));
             animationSmoothness=clampSetting(parseInt(VALUES.getProperty("animationSmoothness"),3));
             animationIntensity=clampSetting(parseInt(VALUES.getProperty("animationIntensity"),3));
@@ -71,6 +73,8 @@ public final class ClientSettings {
         VALUES.setProperty("watermarkColor",Integer.toUnsignedString(watermarkColor));
         VALUES.setProperty("panelX",Integer.toString(panelX));
         VALUES.setProperty("panelY",Integer.toString(panelY));
+        VALUES.setProperty("panelWidth",Integer.toString(panelWidth));
+        VALUES.setProperty("panelHeight",Integer.toString(panelHeight));
         VALUES.setProperty("animationSpeed",Integer.toString(animationSpeed));
         VALUES.setProperty("animationSmoothness",Integer.toString(animationSmoothness));
         VALUES.setProperty("animationIntensity",Integer.toString(animationIntensity));
@@ -109,6 +113,9 @@ public final class ClientSettings {
     public static int panelX(){load();return panelX;}
     public static int panelY(){load();return panelY;}
     public static void setPanelPosition(int x,int y){panelX=x;panelY=y;save();}
+    public static int panelWidth(){load();return panelWidth;}
+    public static int panelHeight(){load();return panelHeight;}
+    public static void setPanelSize(int w,int h){panelWidth=clampPanelWidth(w);panelHeight=clampPanelHeight(h);save();}
     public static int animationSpeed(){load();return animationSpeed;}
     public static int animationSmoothness(){load();return animationSmoothness;}
     public static int animationIntensity(){load();return animationIntensity;}
@@ -144,6 +151,8 @@ public final class ClientSettings {
     private static int clampSetting(int value){return Math.max(1,Math.min(5,value));}
     private static int clampMode(int value){return Math.max(0,Math.min(3,value));}
     private static int clampPanelStyle(int value){return Math.max(0,Math.min(5,value));}
+    private static int clampPanelWidth(int value){return Math.max(360,Math.min(900,value));}
+    private static int clampPanelHeight(int value){return Math.max(420,Math.min(900,value));}
     private static int clampWidth(int value){return Math.max(1,Math.min(4,value));}
     private static int clampAlpha(int value){return Math.max(35,Math.min(100,value));}
     private static int clampRadius(int value){return Math.max(0,Math.min(18,value));}
