@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -52,7 +51,7 @@ public final class KillAuraController {
     private static boolean isValidTarget(Player player, LivingEntity target, Vec3 eye, Vec3 look) {
         if (target == player || !target.isAlive() || target.isSpectator()
                 || player.isAlliedTo(target)) return false;
-        if (!(target instanceof Player) && !(target instanceof Monster)) return false;
+        // Target players and every living mob, including passive animals.
         if (!player.hasLineOfSight(target)) return false;
 
         Vec3 toTarget = target.getBoundingBox().getCenter().subtract(eye);
