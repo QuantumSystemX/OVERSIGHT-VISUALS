@@ -2,7 +2,7 @@ package dev.oversight.visuals.utility;
 
 import dev.oversight.visuals.OversightVisualsClient;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.IOException;
@@ -66,7 +66,7 @@ public final class XrayController {
     }
 
     private static boolean valid(String id) {
-        ResourceLocation key = ResourceLocation.tryParse(id);
+        Identifier key = Identifier.tryParse(id);
         return key != null && BuiltInRegistries.BLOCK.containsKey(key);
     }
 
