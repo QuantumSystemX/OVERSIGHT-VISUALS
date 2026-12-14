@@ -49,6 +49,7 @@ public final class AnimationFeatureController {
         if (!deathAnimation && !deathEffects && !playerAnimations && !shahedEffect) {
             DEATHS.clear();
             LAST_HEALTH.clear();
+            DEATH_TRIGGERED.clear();
             return;
         }
 
