@@ -62,7 +62,6 @@ public final class PulseFeatureController {
     }
 
     private static void clearTarget() {
-        restoreHighlight();
         restoreHitColor();
         target = null;
         targetTicks = 0;
