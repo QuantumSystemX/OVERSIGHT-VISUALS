@@ -87,7 +87,7 @@ final class PulseInlineSettings {
                 String v=b.get()?"ВКЛ":"ВЫКЛ";
                 g.drawString(font,v,x+w-42,ry+4,b.get()?ACCENT:MUTED,false);
             } else if(s instanceof ModeSetting mode) {
-                String v=mode.get()+" ▾";
+                String v=ruOption(mode.get())+" ↻";
                 if(font.width(v)>105)v="Выбрать ▾";
                 g.drawString(font,v,x+w-112,ry+4,ACCENT,false);
             } else if(s instanceof NumberSetting n) {
@@ -151,9 +151,9 @@ final class PulseInlineSettings {
     }
     boolean drag(double mx,int x) { if(dragging==null)return false;numberAt(mx,x);return true; }
     boolean release() { if(dragging==null)return false;dragging=null;ConfigManager.save();return true; }
-    boolean scroll(double amount) {
+    boolean scroll(double amount,int minTop,int maxBottom) {
         if(!isOpen()||settings().size()<1)return false;
-        int visible=Math.max(1,(Math.min(244,settings().size()*27+12)-34)/27);
+        int visible=Math.max(1,(panelHeight(minTop,maxBottom)-34)/27);
         int max=Math.max(0,settings().size()-visible);
         scroll=Math.max(0,Math.min(max,scroll-(int)Math.signum(amount)*2));
         return true;
