@@ -147,6 +147,7 @@ public final class ModuleManager {
         register(new Module("pulse_theme", "Pulse · Theme", "Menu theme, palette and typography settings.", Category.UTILITY) { });
         register(new Module("pulse_fire", "Pulse · Fire", "First-person fire overlay settings.", Category.UTILITY) { });
         register(new Module("pulse_pearl", "Pulse · Pearl Tracer", "Ender pearl trail appearance settings.", Category.UTILITY) { });
+        register(new Module("killaura", "KillAura", "Automatically attacks valid nearby targets within your field of view.", Category.UTILITY) { });
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
         register(new Module("auto_tool", "Auto Tool", "Selects the strongest hotbar tool for the block you are mining.", Category.UTILITY) { });
         register(new Module("auto_jump", "Auto Jump", "Automatically jumps while moving forward and grounded.", Category.UTILITY) { });
