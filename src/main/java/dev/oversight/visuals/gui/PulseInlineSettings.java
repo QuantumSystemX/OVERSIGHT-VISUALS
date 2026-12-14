@@ -21,17 +21,14 @@ final class PulseInlineSettings {
 
     private String moduleId;
     private int scroll;
-    private ModeSetting openMode;
-    private ColorSetting openColor;
-    private int popupY;
     private NumberSetting dragging;
 
     boolean isOpen(String id) { return id.equals(moduleId); }
     void toggle(String id) {
         if (id.equals(moduleId)) close();
-        else { moduleId=id; scroll=0; openMode=null; openColor=null; dragging=null; }
+        else { moduleId=id; scroll=0; dragging=null; }
     }
-    void close() { moduleId=null; openMode=null; openColor=null; dragging=null; }
+    void close() { moduleId=null; dragging=null; }
     boolean isOpen() { return moduleId!=null; }
 
     private Module module() {
@@ -54,16 +51,23 @@ final class PulseInlineSettings {
         Module m=module();
         return m==null?List.of():m.visibleSettings();
     }
-    int panelHeight() { return Math.min(244, settings().size()*27+12); }
+    private int desiredHeight() { return Math.min(244, settings().size()*27+12); }
+    private int panelY(int y,int minTop,int maxBottom) {
+        int h=Math.min(desiredHeight(),Math.max(1,maxBottom-minTop));
+        int py=y;
+        if(py+h>maxBottom)py=y-h-31;
+        return Math.max(minTop,Math.min(py,maxBottom-h));
+    }
+    int panelTop(int y,int minTop,int maxBottom) { return panelY(y,minTop,maxBottom); }
+    int panelBottom(int y,int minTop,int maxBottom) { return panelY(y,minTop,maxBottom)+Math.min(desiredHeight(),Math.max(1,maxBottom-minTop)); }
+    int panelHeight(int minTop,int maxBottom) { return Math.min(desiredHeight(),Math.max(1,maxBottom-minTop)); }
 
-    void render(GuiGraphics g, Font font, int x, int y, int maxBottom, int mouseX, int mouseY) {
+    void render(GuiGraphics g, Font font, int x, int y, int minTop, int maxBottom, int mouseX, int mouseY) {
         Module m=module();
         if(m==null)return;
-        int w=244, rowH=27, total=settings().size()*rowH+12;
-        int h=Math.min(244,total);
-        int py=y;
-        if(py+h>maxBottom)py=Math.max(0,y-h-31);
-        popupY=py;
+        int w=244, rowH=27;
+        int h=panelHeight(minTop,maxBottom);
+        int py=panelY(y,minTop,maxBottom);
         g.fill(x,py,x+w,py+h,PANEL);
         g.fill(x,py,x+w,py+2,ACCENT);
         g.drawString(font,sectionTitle(moduleId),x+8,py+8,TEXT,false);
@@ -106,51 +110,30 @@ final class PulseInlineSettings {
             g.fill(x+w-3,py+26,x+w-2,py+26+track,0x665D566A);
             g.fill(x+w-3,ty,x+w-2,ty+thumb,ACCENT);
         }
-        if(openMode!=null) {
-            int count=openMode.options.length, dh=count*20;
-            int dx=x+w-150, dy=Math.min(maxBottom-dh,py+34);
-            g.fill(dx-2,dy-2,dx+148,dy+dh+2,0xFF090810);
-            for(int i=0;i<count;i++) {
-                String option=ruOption(openMode.options[i]);
-                g.fill(dx,dy+i*20,dx+144,dy+i*20+19,option.equals(openMode.get())?0xFF49315F:ROW);
-                g.drawString(font,option,dx+6,dy+i*20+6,TEXT,false);
-            }
-        }
-        if(openColor!=null) {
-            int dx=x+w-124,dy=Math.min(maxBottom-68,py+34);
-            g.fill(dx-4,dy-4,dx+116,dy+62,0xFF090810);
-            for(int i=0;i<COLORS.length;i++) {
-                int cx=dx+(i%5)*22,cy=dy+(i/5)*26;
-                g.fill(cx,cy,cx+18,cy+20,COLORS[i]);
-            }
-        }
+        // All controls stay inside the compact settings card; no floating dropdowns.
     }
 
-    boolean click(double mx,double my,int x,int y,int maxBottom) {
+    boolean click(double mx,double my,int x,int y,int minTop,int maxBottom) {
         if(moduleId==null)return false;
-        int w=244,h=panelHeight(),py=y;
-        if(py+h>maxBottom)py=Math.max(0,y-h-31);
-        int visible=Math.max(1,(Math.min(244,settings().size()*27+12)-34)/27);
-        if(openMode!=null) {
-            int dx=x+w-150,dy=Math.min(maxBottom-openMode.options.length*20,py+34);
-            int i=(int)((my-dy)/20);
-            if(mx>=dx&&mx<=dx+144&&i>=0&&i<openMode.options.length)openMode.set(openMode.options[i]);
-            openMode=null;ConfigManager.save();return true;
-        }
-        if(openColor!=null) {
-            int dx=x+w-124,dy=Math.min(maxBottom-68,py+34);
-            int col=(int)((mx-dx)/22),row=(int)((my-dy)/26),idx=row*5+col;
-            if(mx>=dx&&my>=dy&&col>=0&&col<5&&row>=0&&row<2&&idx<COLORS.length)openColor.set(COLORS[idx]);
-            openColor=null;ConfigManager.save();return true;
-        }
+        int w=244,h=panelHeight(minTop,maxBottom),py=panelY(y,minTop,maxBottom);
+        int visible=Math.max(1,(h-34)/27);
         if(mx<x||mx>x+w||my<py+24||my>py+h)return false;
         int index=scroll+(int)((my-(py+27))/27);
         if(index<0||index>=settings().size())return true;
         Setting<?> s=settings().get(index);
         int ry=py+27+(index-scroll)*27;
         if(s instanceof BooleanSetting b)b.toggle();
-        else if(s instanceof ModeSetting mode)openMode=mode;
-        else if(s instanceof ColorSetting color)openColor=color;
+        else if(s instanceof ModeSetting mode) {
+            int current=java.util.Arrays.asList(mode.options).indexOf(mode.get());
+            mode.set(mode.options[(current+1+mode.options.length)%mode.options.length]);
+            ConfigManager.save();
+        }
+        else if(s instanceof ColorSetting color) {
+            int current=-1;
+            for(int i=0;i<COLORS.length;i++)if(COLORS[i]==color.get()){current=i;break;}
+            color.set(COLORS[(current+1+COLORS.length)%COLORS.length]);
+            ConfigManager.save();
+        }
         else if(s instanceof ActionSetting action)action.run();
         else if(s instanceof NumberSetting n) {
             int sx=x+10,sw=w-76;
@@ -170,7 +153,7 @@ final class PulseInlineSettings {
     boolean release() { if(dragging==null)return false;dragging=null;ConfigManager.save();return true; }
     boolean scroll(double amount) {
         if(!isOpen()||settings().size()<1)return false;
-        int visible=Math.max(1,(panelHeight()-34)/27);
+        int visible=Math.max(1,(Math.min(244,settings().size()*27+12)-34)/27);
         int max=Math.max(0,settings().size()-visible);
         scroll=Math.max(0,Math.min(max,scroll-(int)Math.signum(amount)*2));
         return true;
