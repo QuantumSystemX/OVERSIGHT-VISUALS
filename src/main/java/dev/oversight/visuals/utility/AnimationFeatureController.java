@@ -53,6 +53,8 @@ public final class AnimationFeatureController {
         }
 
         ambientTick++;
+        boolean trackDeaths = deathAnimation || deathEffects || shahedEffect;
+        Set<UUID> seenEntities = trackDeaths ? new HashSet<>() : Set.of();
         // Track all rendered living entities so the Shahed effect also reacts to mob deaths.
         for (net.minecraft.world.entity.Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof LivingEntity target)) continue;
@@ -61,10 +63,11 @@ public final class AnimationFeatureController {
             if (!isPlayer && !shahedEffect) continue;
 
             UUID id = target.getUUID();
+            if (trackDeaths) seenEntities.add(id);
             float health = target.getHealth();
-            Float previous = LAST_HEALTH.put(id, health);
-            boolean deathDetected = (previous != null && previous > 0.0f && health <= 0.0f)
-                    || target.isDeadOrDying();
+            Float previous = trackDeaths ? LAST_HEALTH.put(id, health) : null;
+            boolean deathDetected = trackDeaths && ((previous != null && previous > 0.0f && health <= 0.0f)
+                    || target.isDeadOrDying());
 
             boolean triggerDeathVisual = shahedEffect || (isPlayer && (deathAnimation || deathEffects));
             if (triggerDeathVisual && deathDetected && !DEATH_TRIGGERED.contains(id)) {
@@ -84,6 +87,13 @@ public final class AnimationFeatureController {
                         target.getX(), target.getY() + 0.15 + client.level.random.nextDouble() * 1.4,
                         target.getZ(), 0.0, lift, 0.0);
             }
+        }
+        if (trackDeaths) {
+            LAST_HEALTH.keySet().removeIf(id -> !seenEntities.contains(id));
+            DEATH_TRIGGERED.removeIf(id -> !seenEntities.contains(id) && !DEATHS.containsKey(id));
+        } else {
+            LAST_HEALTH.clear();
+            DEATH_TRIGGERED.clear();
         }
 
         Iterator<Map.Entry<UUID, DeathSequence>> iterator = DEATHS.entrySet().iterator();
