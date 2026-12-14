@@ -4,7 +4,9 @@
   "version": "${version}",
   "name": "OVERSIGHT VISUALS",
   "description": "A modular visual client for Minecraft, built with Fabric.",
-  "authors": ["QuantumSystemX"],
+  "authors": [
+    "QuantumSystemX"
+  ],
   "contact": {
     "sources": "https://github.com/QuantumSystemX/OVERSIGHT-VISUALS"
   },
@@ -20,5 +22,8 @@
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "pulsevisual.mixins.json"
+  ]
 }
