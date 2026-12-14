@@ -213,6 +213,19 @@ public final class ModuleMenuScreen extends Screen {
         return switch(c){case VISUALS->"Визуализация";case HUD->"Интерфейс";case ANIMATIONS->"Анимации";case RENDER->"Рендер";case UTILITY->"Утилиты";case COSMETIC->"Косметика";case SERVER->"Сервер";};
     }
     private String moduleName(Module m){
+        String integratedName=switch(m.getId()){
+            case "pulse_general"->tr("Основные эффекты","General Effects");
+            case "pulse_view_model"->tr("Положение рук","Hand Position");
+            case "pulse_swing"->tr("Анимация взмаха","Swing Animation");
+            case "pulse_player"->tr("Эффекты игрока","Player Effects");
+            case "pulse_trails"->tr("Следы","Trails");
+            case "pulse_hud"->"HUD";
+            case "pulse_theme"->tr("Оформление","Appearance");
+            case "pulse_fire"->tr("Огонь от первого лица","First-Person Fire");
+            case "pulse_pearl"->tr("След жемчуга Края","Ender Pearl Trail");
+            default->null;
+        };
+        if(integratedName!=null)return integratedName;
         if(!ClientSettings.russian())return m.getName();
         return switch(m.getId()){
             case "watermark"->"Название клиента";
@@ -246,15 +259,6 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсветка границ существа";
             case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
-            case "pulse_general"->"Pulse · Основные";
-            case "pulse_view_model"->"Pulse · Положение рук";
-            case "pulse_swing"->"Pulse · Анимация удара";
-            case "pulse_player"->"Pulse · Игрок / China Hat";
-            case "pulse_trails"->"Pulse · Следы";
-            case "pulse_hud"->"Pulse · HUD";
-            case "pulse_theme"->"Pulse · Тема";
-            case "pulse_fire"->"Pulse · Огонь";
-            case "pulse_pearl"->"Pulse · Трассер жемчуга";
             case "auto_sprint"->"Автоматический бег";
             case "auto_tool"->"Автовыбор инструмента";
             case "auto_jump"->"Автопрыжок";
@@ -306,15 +310,6 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
-            case "pulse_general"->"Настройки эффектов попадания и ауры оружия";
-            case "pulse_view_model"->"Положение, вращение и масштаб рук";
-            case "pulse_swing"->"Настройка анимации взмаха предмета";
-            case "pulse_player"->"Внешний вид и анимация China Hat";
-            case "pulse_trails"->"Режимы, цвета и параметры следов";
-            case "pulse_hud"->"Внешний вид прицела и HUD";
-            case "pulse_theme"->"Цвета, шрифты и оформление меню";
-            case "pulse_fire"->"Настройка высоты огня от первого лица";
-            case "pulse_pearl"->"Внешний вид трассировки жемчуга Края";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
