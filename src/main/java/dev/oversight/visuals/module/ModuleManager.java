@@ -12,6 +12,30 @@ import java.util.Optional;
 
 public final class ModuleManager {
     private final Map<String, Module> modules = new LinkedHashMap<>();
+    private static Boolean originalEntityShadows;
+    private static boolean noEntityShadowsOverride;
+    private static boolean fpsBoostEntityShadowsOverride;
+
+    private static void setNoEntityShadowsOverride(Minecraft client, boolean enabled) {
+        noEntityShadowsOverride = enabled;
+        updateEntityShadows(client);
+    }
+
+    private static void setFpsBoostEntityShadowsOverride(Minecraft client, boolean enabled) {
+        fpsBoostEntityShadowsOverride = enabled;
+        updateEntityShadows(client);
+    }
+
+    private static void updateEntityShadows(Minecraft client) {
+        boolean override = noEntityShadowsOverride || fpsBoostEntityShadowsOverride;
+        if (override) {
+            if (originalEntityShadows == null) originalEntityShadows = client.options.entityShadows().get();
+            client.options.entityShadows().set(false);
+        } else if (originalEntityShadows != null) {
+            client.options.entityShadows().set(originalEntityShadows);
+            originalEntityShadows = null;
+        }
+    }
 
     public void register(Module module) {
         String id = module.getId().toLowerCase(Locale.ROOT);
@@ -69,33 +93,25 @@ public final class ModuleManager {
             }
         });
         register(new Module("no_entity_shadows", "No Entity Shadows", "Temporarily disables entity shadows.", Category.RENDER) {
-            private Boolean previous;
             @Override protected void onEnable() {
-                Minecraft client = Minecraft.getInstance();
-                previous = client.options.entityShadows().get();
-                client.options.entityShadows().set(false);
+                setNoEntityShadowsOverride(Minecraft.getInstance(), true);
             }
             @Override protected void onDisable() {
-                if (previous != null) {
-                    Minecraft.getInstance().options.entityShadows().set(previous);
-                    previous = null;
-                }
+                setNoEntityShadowsOverride(Minecraft.getInstance(), false);
             }
         });
         register(new Module("hitbox_highlight", "Hitbox Highlight", "Outlines the living entity currently under your crosshair.", Category.RENDER) { });
         register(new Module("fps_boost", "FPS Boost", "Reduces particles, disables clouds and entity shadows, and turns off VSync. Original settings are restored when disabled.", Category.RENDER) {
             private Boolean previousVsync;
-            private Boolean previousEntityShadows;
             private CloudStatus previousCloudStatus;
             private ParticleStatus previousParticles;
             @Override protected void onEnable() {
                 Minecraft client = Minecraft.getInstance();
                 previousVsync = client.options.enableVsync().get();
-                previousEntityShadows = client.options.entityShadows().get();
                 previousCloudStatus = client.options.cloudStatus().get();
                 previousParticles = client.options.particles().get();
                 client.options.enableVsync().set(false);
-                client.options.entityShadows().set(false);
+                setFpsBoostEntityShadowsOverride(client, true);
                 client.options.cloudStatus().set(CloudStatus.OFF);
                 client.options.particles().set(ParticleStatus.MINIMAL);
             }
@@ -105,10 +121,7 @@ public final class ModuleManager {
                     client.options.enableVsync().set(previousVsync);
                     previousVsync = null;
                 }
-                if (previousEntityShadows != null) {
-                    client.options.entityShadows().set(previousEntityShadows);
-                    previousEntityShadows = null;
-                }
+                setFpsBoostEntityShadowsOverride(client, false);
                 if (previousCloudStatus != null) {
                     client.options.cloudStatus().set(previousCloudStatus);
                     previousCloudStatus = null;
