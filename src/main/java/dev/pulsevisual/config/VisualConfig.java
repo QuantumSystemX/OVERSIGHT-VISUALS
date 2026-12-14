@@ -37,7 +37,7 @@ public final class VisualConfig {
         viewModel.right.sanitize(); viewModel.left.sanitize();
         if (swing == null) swing = new Swing(); swing.sanitize();
         if(animationRevision<2){swing.preset="Vanilla";animationRevision=2;}
-        if(animationRevision<3){weaponEffects=false;animationRevision=3;}
+        if(animationRevision<3){weaponEffects=false;trail.enabled=false;animationRevision=3;}
         if(hit==null)hit=new Hit();hit.sanitize();
         if (hat == null) hat = new Hat(); hat.sanitize();
         if (trail == null) trail = new Trail(); trail.sanitize();
