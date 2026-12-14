@@ -158,7 +158,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.7v1",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.7v4",right-60,bottom-17,MUTED,false);
         int grip=ClientSettings.panelAccent();
         for(int i=0;i<3;i++)g.fill(right-5-i*4,bottom-3,right-3-i*4,bottom-5,grip);
         g.disableScissor();
@@ -299,6 +299,7 @@ public final class ModuleMenuScreen extends Screen {
             case "no_entity_shadows"->"Отключение теней";
             case "hitbox_highlight"->"Подсветка границ существа";
             case "fps_boost"->"Ускорение игры";
+            case "killaura"->"Автоматическая атака";
             case "auto_sprint"->"Автоматический бег";
             case "auto_tool"->"Автовыбор инструмента";
             case "auto_jump"->"Автопрыжок";
@@ -345,6 +346,7 @@ public final class ModuleMenuScreen extends Screen {
             case "no_entity_shadows"->"Отключает тени существ";
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
+            case "killaura"->"Атакует ближайших видимых игроков и враждебных мобов в радиусе 3,2 блока";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
