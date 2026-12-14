@@ -13,7 +13,6 @@ import dev.oversight.visuals.utility.UtilityFeatureController;
 import dev.oversight.visuals.utility.KillAuraController;
 import dev.oversight.visuals.utility.RenderFeatureController;
 import dev.oversight.visuals.utility.AnimationFeatureController;
-import dev.oversight.visuals.utility.PulseVisualPortRenderer;
 import dev.pulsevisual.PulseVisualBridge;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -40,7 +39,6 @@ public final class OversightVisualsClient implements ClientModInitializer {
         HitboxRenderer.register();
         RenderFeatureController.register();
         AnimationFeatureController.register();
-        PulseVisualPortRenderer.register();
         PulseVisualBridge.register();
 
         KeyMapping.Category category = KeyMapping.Category.register(
