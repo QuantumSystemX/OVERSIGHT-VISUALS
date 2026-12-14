@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 
 public final class ConfigManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -58,11 +60,19 @@ public final class ConfigManager {
 
     public static void save() {
         config.sanitize();
+        Path temporary = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
             Files.createDirectories(FILE.getParent());
-            Files.writeString(FILE, GSON.toJson(config), StandardCharsets.UTF_8);
+            Files.writeString(temporary, GSON.toJson(config), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporary, FILE, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary, FILE, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
-            System.err.println("[PulseVisual] Could not save config: " + exception.getMessage());
+            System.err.println("[OVERSIGHT] Could not save config: " + exception.getMessage());
+        } finally {
+            try { Files.deleteIfExists(temporary); } catch (IOException ignored) { }
         }
     }
 }
