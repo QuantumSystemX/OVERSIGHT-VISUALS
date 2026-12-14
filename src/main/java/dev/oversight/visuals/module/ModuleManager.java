@@ -141,6 +141,7 @@ public final class ModuleManager {
         register(new Module("jump_circles", "Jump Circles", "Creates a particle ring when the player jumps.", Category.COSMETIC) { });
         register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.COSMETIC) { });
 
+        register(new Module("pulse_suite", "PulseVisual Settings", "Opens the complete PulseVisual feature settings.", Category.UTILITY) { });
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
         register(new Module("auto_tool", "Auto Tool", "Selects the strongest hotbar tool for the block you are mining.", Category.UTILITY) { });
         register(new Module("auto_jump", "Auto Jump", "Automatically jumps while moving forward and grounded.", Category.UTILITY) { });
