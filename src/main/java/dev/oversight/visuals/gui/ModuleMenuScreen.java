@@ -110,7 +110,7 @@ public final class ModuleMenuScreen extends Screen {
             }
             g.disableScissor();
             if(dotSettingsOpen && category==Category.VISUALS)renderDotCrosshairSettings(g,x);
-            if(pulseSettings.isOpen())pulseSettings.render(g,font,x,pulseAnchorY+28,bottom-26,uiMouseX,uiMouseY);
+            if(pulseSettings.isOpen())pulseSettings.render(g,font,x,pulseAnchorY+28,top+50,bottom-26,uiMouseX,uiMouseY);
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
             else if(list.size()>rows){
                 int trackTop=listTop-2,trackBottom=bottom-30,trackHeight=trackBottom-trackTop;
@@ -126,7 +126,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.4",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.5",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -321,7 +321,7 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         mouseX=toUiX(mouseX);mouseY=toUiY(mouseY);
-        if(!settings&&pulseSettings.isOpen()&&mouseX>=left+139&&mouseX<=left+W-8&&mouseY>=pulseAnchorY+28&&mouseY<=top+H-26){pulseSettings.scroll(verticalAmount);return true;}
+        if(!settings&&pulseSettings.isOpen()&&mouseX>=left+139&&mouseX<=left+W-8&&mouseY>=pulseSettings.panelTop(pulseAnchorY+28,top+50,top+H-26)&&mouseY<=pulseSettings.panelBottom(pulseAnchorY+28,top+50,top+H-26)){pulseSettings.scroll(verticalAmount);return true;}
         if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+85&&mouseY<=top+H-26){
             List<Module> list=visibleModules();
             int max=Math.max(0,list.size()-visibleRows());
@@ -354,7 +354,7 @@ public final class ModuleMenuScreen extends Screen {
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
         if(e.button()==0 && !settings && pulseSettings.isOpen()) {
-            if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+H-26))return true;
+            if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+50,top+H-26))return true;
             pulseSettings.close();
         }
         if(e.button()==0 && !settings && dotSettingsOpen && category==Category.VISUALS) {
