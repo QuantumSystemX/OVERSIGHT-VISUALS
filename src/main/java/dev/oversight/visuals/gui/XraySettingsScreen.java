@@ -15,6 +15,7 @@ public final class XraySettingsScreen extends Screen {
     private EditBox blockInput;
     private List<String> visibleBlocks = new ArrayList<>();
     private int listTop;
+    private int scrollOffset;
 
     public XraySettingsScreen(Screen parent) {
         super(Component.literal("OVERSIGHT Xray Settings"));
@@ -54,18 +55,17 @@ public final class XraySettingsScreen extends Screen {
         graphics.fill(left, top, left + panelWidth, top + 3, 0xFF9B5CFF);
         graphics.drawCenteredString(font, "XRAY · СПИСОК БЛОКОВ", width / 2, top + 18, 0xFFF2EEFA);
         graphics.drawString(font, "Добавь ID блока или удали его из списка ниже.", left + 18, top + 43, 0xFFAAA4B8);
-        blockInput.render(graphics, mouseX, mouseY, delta);
         listTop = top + 98;
         int maxRows = Math.min(10, Math.max(0, (top + 312 - listTop) / 21));
-        for (int i = 0; i < Math.min(maxRows, visibleBlocks.size()); i++) {
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, visibleBlocks.size() - maxRows)));
+        for (int i = 0; i < Math.min(maxRows, visibleBlocks.size() - scrollOffset); i++) {
             int y = listTop + i * 21;
             graphics.fill(left + 14, y, left + panelWidth - 14, y + 19, 0xFF242331);
-            graphics.drawString(font, visibleBlocks.get(i), left + 22, y + 6, 0xFFF2EEFA);
+            graphics.drawString(font, visibleBlocks.get(scrollOffset + i), left + 22, y + 6, 0xFFF2EEFA);
             graphics.drawString(font, "×", left + panelWidth - 30, y + 5, 0xFFFF72B6);
         }
         if (visibleBlocks.size() > maxRows) {
-            graphics.drawString(font, "Показаны первые " + maxRows + " блоков. Остальные доступны в файле config/oversight_xray.txt",
-                    left + 18, top + 305, 0xFFAAA4B8);
+            graphics.drawString(font, "Колесо мыши — прокрутка списка (" + visibleBlocks.size() + ")", left + 18, top + 305, 0xFFAAA4B8);
         }
         super.render(graphics, mouseX, mouseY, delta);
     }
@@ -78,12 +78,19 @@ public final class XraySettingsScreen extends Screen {
         if (event.button() == 0 && event.x() >= left + panelWidth - 40 && event.x() <= left + panelWidth - 12) {
             int row = (int) ((event.y() - (top + 98)) / 21);
             if (row >= 0 && row < Math.min(maxRows, visibleBlocks.size())) {
-                XrayController.remove(visibleBlocks.get(row));
+                XrayController.remove(visibleBlocks.get(scrollOffset + row));
                 refreshList();
                 return true;
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        int maxRows = Math.min(10, Math.max(0, (height - 360) / 21));
+        int maxScroll = Math.max(0, visibleBlocks.size() - maxRows);
+        scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 2));
+        return true;
     }
 
     @Override public void onClose() {
