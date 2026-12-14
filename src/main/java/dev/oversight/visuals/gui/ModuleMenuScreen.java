@@ -134,10 +134,10 @@ public final class ModuleMenuScreen extends Screen {
                 int y=listTop+(i-scrollOffset)*31;
                 g.fill(x-6,y-4,right-18,y+25,0xFF242331);
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
-                if(m.getId().startsWith("pulse_") || m.getId().equals("xray"))g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),right-70,y+1,ACCENT,false);
+                if(m.getId().startsWith("pulse_"))g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),right-70,y+1,ACCENT,false);
                 else g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
                 g.drawString(font,fitDescription(moduleDescription(m),Math.max(0,right-22-x)),x,y+13,MUTED,false);
-                if(m.getId().equals("dot_crosshair") || m.getId().equals("xray"))g.drawString(font,"▾",right-34,y+5,ACCENT,false);
+                if(m.getId().equals("dot_crosshair"))g.drawString(font,"▾",right-34,y+5,ACCENT,false);
                 if(m.getId().startsWith("pulse_"))g.drawString(font,pulseSettings.isOpen(m.getId())?"▼":"▾",right-34,y+5,ACCENT,false);
             }
             g.disableScissor();
@@ -260,7 +260,6 @@ public final class ModuleMenuScreen extends Screen {
             case "pulse_theme"->tr("Оформление","Appearance");
             case "pulse_fire"->tr("Огонь от первого лица","First-Person Fire");
             case "pulse_pearl"->tr("След жемчуга Края","Ender Pearl Trail");
-            case "xray"->"Xray";
             default->null;
         };
         if(integratedName!=null)return integratedName;
@@ -342,7 +341,6 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
             case "killaura"->"Атакует ближайших видимых игроков и любых живых мобов в радиусе 3,2 блока";
-            case "xray"->"Скрывает блоки вне настраиваемого списка. Нажми на стрелку, чтобы добавить или удалить блоки.";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
@@ -446,7 +444,6 @@ public final class ModuleMenuScreen extends Screen {
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
                     if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}
-                        if(selected.getId().equals("xray")&&mx>=left+W-48){minecraft.setScreen(new XraySettingsScreen(this));return true;}
                         if(selected.getId().startsWith("pulse_")){pulseAnchorY=top+90+(index-scrollOffset)*31;pulseSettings.toggle(selected.getId());return true;}
                         selected.toggle();return true;}
                 }
