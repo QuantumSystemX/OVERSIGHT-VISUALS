@@ -14,6 +14,9 @@ public final class KillAuraController {
     private static final double RANGE = 3.2D;
     private static final double MIN_LOOK_DOT = 0.6427876097D; // 50 degrees
 
+    private static Player lastPlayer;
+    private static boolean waitingForRecharge;
+
     private KillAuraController() { }
 
     public static void register() {
@@ -21,14 +24,30 @@ public final class KillAuraController {
     }
 
     private static void tick(Minecraft client) {
-        if (!enabled() || client.player == null || client.level == null
-                || client.gameMode == null || client.screen != null
-                || client.player.isSpectator() || client.player.isDeadOrDying()) {
+        if (client.player == null) {
+            lastPlayer = null;
+            waitingForRecharge = false;
             return;
         }
 
-        var player = client.player;
-        if (player.getAttackStrengthScale(0.0F) < 1.0F) return;
+        Player player = client.player;
+        if (player != lastPlayer) {
+            lastPlayer = player;
+            waitingForRecharge = false;
+        }
+
+        if (!enabled() || client.level == null || client.gameMode == null
+                || client.screen != null || player.isSpectator() || player.isDeadOrDying()) {
+            waitingForRecharge = false;
+            return;
+        }
+
+        // A new attack is allowed only after the vanilla attack meter has recharged.
+        if (player.getAttackStrengthScale(0.0F) < 1.0F) {
+            waitingForRecharge = false;
+            return;
+        }
+        if (waitingForRecharge) return;
 
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
@@ -46,6 +65,8 @@ public final class KillAuraController {
 
         client.gameMode.attack(player, target);
         player.swing(InteractionHand.MAIN_HAND);
+        player.resetAttackStrengthTicker();
+        waitingForRecharge = true;
     }
 
     private static boolean isValidTarget(Player player, LivingEntity target, Vec3 eye, Vec3 look) {
