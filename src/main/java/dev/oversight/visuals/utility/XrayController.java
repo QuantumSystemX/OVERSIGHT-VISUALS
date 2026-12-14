@@ -14,6 +14,7 @@ import java.util.Set;
 
 public final class XrayController {
     private static final Set<String> BLOCKS = new LinkedHashSet<>();
+    private static boolean loaded;
     private static final Set<String> DEFAULTS = Set.of(
             "minecraft:coal_ore", "minecraft:deepslate_coal_ore",
             "minecraft:iron_ore", "minecraft:deepslate_iron_ore",
@@ -32,7 +33,8 @@ public final class XrayController {
     private XrayController() { }
 
     public static void load() {
-        if (!BLOCKS.isEmpty()) return;
+        if (loaded) return;
+        loaded = true;
         if (Files.exists(FILE)) {
             try {
                 for (String line : Files.readAllLines(FILE, StandardCharsets.UTF_8)) {
@@ -41,7 +43,7 @@ public final class XrayController {
                 }
             } catch (IOException ignored) { }
         }
-        if (BLOCKS.isEmpty()) BLOCKS.addAll(DEFAULTS);
+        else BLOCKS.addAll(DEFAULTS);
         save();
     }
 
