@@ -4,7 +4,6 @@ import dev.oversight.visuals.OversightVisualsClient;
 import dev.oversight.visuals.module.Module;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -12,8 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class PulseFeatureController {
-    private static LivingEntity target, highlighted, hitColorTarget;
-    private static boolean attackWasDown, highlightedPreviousGlow, hitColorPreviousGlow;
+    private static LivingEntity target, hitColorTarget;
+    private static boolean attackWasDown, hitColorPreviousGlow;
     private static int targetTicks, hitMarkerTicks, hitColorTicks;
 
     private PulseFeatureController() { }
@@ -27,7 +26,6 @@ public final class PulseFeatureController {
             }
 
             Entity crosshairEntity = client.hitResult instanceof EntityHitResult hit ? hit.getEntity() : null;
-            restoreHighlight();
 
             boolean attackDown = client.options.keyAttack.isDown();
             if (attackDown && !attackWasDown && crosshairEntity instanceof LivingEntity living) {
@@ -41,15 +39,6 @@ public final class PulseFeatureController {
                     living.setGlowingTag(true);
                     hitColorTicks = 10;
                 }
-                if (enabled("hit_particles")) {
-                    for (int i = 0; i < 8; i++) {
-                        double ox = (client.level.random.nextDouble() - 0.5) * living.getBbWidth();
-                        double oz = (client.level.random.nextDouble() - 0.5) * living.getBbWidth();
-                        client.level.addParticle(ParticleTypes.CRIT, living.getX() + ox,
-                                living.getY() + living.getBbHeight() * 0.6, living.getZ() + oz,
-                                ox * 0.08, 0.12, oz * 0.08);
-                    }
-                }
                 if (enabled("hit_sound")) {
                     client.level.playLocalSound(living.getX(), living.getY(), living.getZ(),
                             SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.65F, 1.15F, false);
@@ -61,27 +50,7 @@ public final class PulseFeatureController {
             if (targetTicks > 0) targetTicks--; else target = null;
             if (hitMarkerTicks > 0) hitMarkerTicks--;
 
-            if (enabled("player_trails") && client.player.tickCount % 2 == 0) {
-                client.level.addParticle(ParticleTypes.END_ROD, client.player.getX(),
-                        client.player.getY() + 0.08, client.player.getZ(), 0, 0.015, 0);
-            }
-            if (enabled("china_hat") && client.player.tickCount % 4 == 0) {
-                double radius = 0.42, y = client.player.getY() + client.player.getBbHeight() + 0.12;
-                for (int i = 0; i < 12; i++) {
-                    double angle = Math.PI * 2.0 * i / 12.0;
-                    client.level.addParticle(ParticleTypes.END_ROD,
-                            client.player.getX() + Math.cos(angle) * radius, y,
-                            client.player.getZ() + Math.sin(angle) * radius, 0, 0.01, 0);
-                }
-            }
         });
-    }
-
-    private static void restoreHighlight() {
-        if (highlighted != null) {
-            highlighted.setGlowingTag(highlightedPreviousGlow);
-            highlighted = null;
-        }
     }
 
     private static void restoreHitColor() {
