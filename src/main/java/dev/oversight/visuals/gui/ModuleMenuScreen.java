@@ -492,6 +492,8 @@ public final class ModuleMenuScreen extends Screen {
     @Override public boolean keyPressed(KeyEvent event){
         int keyCode=event.key();
         if(keyCode==GLFW.GLFW_KEY_ESCAPE&&pulseSettings.isOpen()){pulseSettings.close();return true;}
+        // Keep text entry intact: scale shortcuts must not consume search characters.
+        if(search!=null&&search.isFocused())return super.keyPressed(event);
         // Direct keyboard controls: - decreases, + (Shift+=) increases.
         if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
             ClientSettings.decreaseInterfaceScale();clamp();return true;
