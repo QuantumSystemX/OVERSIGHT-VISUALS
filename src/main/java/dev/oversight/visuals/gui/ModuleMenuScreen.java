@@ -4,8 +4,6 @@ import dev.oversight.visuals.ClientSettings;
 import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
-import dev.pulsevisual.gui.SettingsScreen;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -20,7 +18,7 @@ public final class ModuleMenuScreen extends Screen {
     private static final int W=400,H=500,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
-    private boolean settings,dragging,dotSettingsOpen;
+    private boolean settings,dragging,dotSettingsOpen;\n    private final PulseInlineSettings pulseSettings=new PulseInlineSettings();\n    private int pulseAnchorY;
     private int scrollOffset;
     private int left,top;
     private double offsetX,offsetY;
@@ -105,9 +103,11 @@ public final class ModuleMenuScreen extends Screen {
                 g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
                 g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);
                 if(m.getId().equals("dot_crosshair"))g.drawString(font,dotSettingsOpen?"▼":"▾",right-34,y+5,ACCENT,false);
+                if(m.getId().startsWith("pulse_"))g.drawString(font,pulseSettings.isOpen(m.getId())?"▼":"▾",right-34,y+5,ACCENT,false);
             }
             g.disableScissor();
             if(dotSettingsOpen && category==Category.VISUALS)renderDotCrosshairSettings(g,x);
+            if(pulseSettings.isOpen())pulseSettings.render(g,font,x,pulseAnchorY+28,bottom-26,uiMouseX,uiMouseY);
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
             else if(list.size()>rows){
                 int trackTop=listTop-2,trackBottom=bottom-30,trackHeight=trackBottom-trackTop;
@@ -243,7 +243,15 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсветка границ существа";
             case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
-            case "pulse_suite"->"Настройки PulseVisual";
+            case "pulse_general"->"Pulse · Основные";
+            case "pulse_view_model"->"Pulse · Положение рук";
+            case "pulse_swing"->"Pulse · Анимация удара";
+            case "pulse_player"->"Pulse · Игрок / China Hat";
+            case "pulse_trails"->"Pulse · Следы";
+            case "pulse_hud"->"Pulse · HUD";
+            case "pulse_theme"->"Pulse · Тема";
+            case "pulse_fire"->"Pulse · Огонь";
+            case "pulse_pearl"->"Pulse · Трассер жемчуга";
             case "auto_sprint"->"Автоматический бег";
             case "auto_tool"->"Автовыбор инструмента";
             case "auto_jump"->"Автопрыжок";
@@ -295,7 +303,15 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
-            case "pulse_suite"->"Полный набор настроек эффектов, рук, анимаций, HUD и темы";
+            case "pulse_general"->"Настройки эффектов попадания и ауры оружия";
+            case "pulse_view_model"->"Положение, вращение и масштаб рук";
+            case "pulse_swing"->"Настройка анимации взмаха предмета";
+            case "pulse_player"->"Внешний вид и анимация China Hat";
+            case "pulse_trails"->"Режимы, цвета и параметры следов";
+            case "pulse_hud"->"Внешний вид прицела и HUD";
+            case "pulse_theme"->"Цвета, шрифты и оформление меню";
+            case "pulse_fire"->"Настройка высоты огня от первого лица";
+            case "pulse_pearl"->"Внешний вид трассировки жемчуга Края";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
@@ -317,6 +333,7 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         mouseX=toUiX(mouseX);mouseY=toUiY(mouseY);
+        if(!settings&&pulseSettings.isOpen()&&mouseX>=left+139&&mouseX<=left+W-8&&mouseY>=pulseAnchorY+28&&mouseY<=top+H-26){pulseSettings.scroll(verticalAmount);return true;}
         if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+85&&mouseY<=top+H-26){
             List<Module> list=visibleModules();
             int max=Math.max(0,list.size()-visibleRows());
@@ -348,6 +365,10 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
+        if(e.button()==0 && !settings && pulseSettings.isOpen()) {
+            if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+H-26))return true;
+            pulseSettings.close();
+        }
         if(e.button()==0 && !settings && dotSettingsOpen && category==Category.VISUALS) {
             int panelX=left+134,panelY=top+119;
             if(mx>=panelX-5 && mx<=left+W-8 && my>=panelY && my<=panelY+104) {
@@ -363,7 +384,7 @@ public final class ModuleMenuScreen extends Screen {
             if(mx>=left&&mx<=left+W&&my>=top&&my<=top+42){dragging=true;offsetX=mx-left;offsetY=my-top;return true;}
             int cy=top+55;
             for(Category c:Category.values()){
-                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;dotSettingsOpen=false;scrollOffset=0;if(search!=null)search.setValue("");return true;}
+                if(mx>=left+7&&mx<=left+SIDE-7&&my>=cy&&my<=cy+22){category=c;settings=false;dotSettingsOpen=false;pulseSettings.close();scrollOffset=0;if(search!=null)search.setValue("");return true;}
                 cy+=25;
             }
             int sy=cy+5;
@@ -399,7 +420,9 @@ public final class ModuleMenuScreen extends Screen {
                 if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
-                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}if(selected.getId().equals("pulse_suite")){Minecraft.getInstance().setScreen(new SettingsScreen(this));return true;}selected.toggle();return true;}
+                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}
+                        if(selected.getId().startsWith("pulse_")){pulseAnchorY=top+90+(index-scrollOffset)*31;pulseSettings.toggle(selected.getId());return true;}
+                        selected.toggle();return true;}
                 }
             }
         }
@@ -407,17 +430,17 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
+        if(pulseSettings.drag(toUiX(event.x()),left+139))return true;\n        if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
             if(search!=null){float s=ClientSettings.interfaceScale();search.setX(left+Math.round(139*s));search.setY(top+Math.round(51*s));search.setWidth(Math.max(40,Math.round((W-151)*s)));}
             return true;}
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
-        if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
+        if(event.button()==0&&pulseSettings.release())return true;\n        if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
         return super.mouseReleased(event);
     }
     @Override public boolean keyPressed(KeyEvent event){
-        int keyCode=event.key();
+        int keyCode=event.key();\n        if(keyCode==GLFW.GLFW_KEY_ESCAPE&&pulseSettings.isOpen()){pulseSettings.close();return true;}
         // Direct keyboard controls: - decreases, + (Shift+=) increases.
         if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
             ClientSettings.decreaseInterfaceScale();clamp();return true;
