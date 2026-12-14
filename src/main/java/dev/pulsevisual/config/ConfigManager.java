@@ -29,7 +29,16 @@ public final class ConfigManager {
             case "pearl" -> config.pearl = new VisualConfig.Pearl();
             case "player" -> config.hat = new VisualConfig.Hat();
             case "trails" -> config.trail = new VisualConfig.Trail();
-            case "hud" -> { VisualConfig d = new VisualConfig(); config.hudAnimation=d.hudAnimation; config.customizeCrosshair=false; config.crosshairSize=d.crosshairSize; config.crosshairOpacity=d.crosshairOpacity; }
+            case "hud" -> {
+                VisualConfig d = new VisualConfig();
+                config.crosshair=d.crosshair;
+                config.customizeCrosshair=d.customizeCrosshair;
+                config.crosshairAnimation=d.crosshairAnimation;
+                config.crosshairAnimationSpeed=d.crosshairAnimationSpeed;
+                config.hudAnimation=d.hudAnimation;
+                config.crosshairSize=d.crosshairSize;
+                config.crosshairOpacity=d.crosshairOpacity;
+            }
             case "theme" -> config.theme = new VisualConfig.Theme();
             default -> { }
         }
