@@ -134,10 +134,10 @@ public final class ModuleMenuScreen extends Screen {
                 int y=listTop+(i-scrollOffset)*31;
                 g.fill(x-6,y-4,right-18,y+25,0xFF242331);
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
-                if(m.getId().startsWith("pulse_"))g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),right-70,y+1,ACCENT,false);
+                if(m.getId().startsWith("pulse_") || m.getId().equals("xray"))g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),right-70,y+1,ACCENT,false);
                 else g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
                 g.drawString(font,fitDescription(moduleDescription(m),Math.max(0,right-22-x)),x,y+13,MUTED,false);
-                if(m.getId().equals("dot_crosshair"))g.drawString(font,dotSettingsOpen?"▼":"▾",right-34,y+5,ACCENT,false);
+                if(m.getId().equals("dot_crosshair") || m.getId().equals("xray"))g.drawString(font,"▾",right-34,y+5,ACCENT,false);
                 if(m.getId().startsWith("pulse_"))g.drawString(font,pulseSettings.isOpen(m.getId())?"▼":"▾",right-34,y+5,ACCENT,false);
             }
             g.disableScissor();
@@ -158,7 +158,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.7v5",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.7v7",right-60,bottom-17,MUTED,false);
         int grip=ClientSettings.panelAccent();
         for(int i=0;i<3;i++)g.fill(right-5-i*4,bottom-3,right-3-i*4,bottom-5,grip);
         g.disableScissor();
@@ -203,12 +203,6 @@ public final class ModuleMenuScreen extends Screen {
         setting(g,x,layoutY(top+260),tr("Скорость анимаций: ","Animation speed: ")+ClientSettings.animationSpeed()+"/5");
         setting(g,x,layoutY(top+279),tr("Плавность: ","Smoothness: ")+ClientSettings.animationSmoothness()+"/5");
         setting(g,x,layoutY(top+298),tr("Интенсивность: ","Intensity: ")+ClientSettings.animationIntensity()+"/5");
-        setting(g,x,layoutY(top+326),tr("Стиль следа: ","Trail style: ")+styleName(ClientSettings.trailStyle()));
-        setting(g,x,layoutY(top+345),tr("Ширина следа: ","Trail width: ")+ClientSettings.trailWidth());
-        setting(g,x,layoutY(top+364),tr("Цвет следа","Trail color"));
-        setting(g,x,layoutY(top+383),tr("Стиль жемчуга: ","Pearl style: ")+styleName(ClientSettings.pearlStyle()));
-        setting(g,x,layoutY(top+402),tr("Ширина жемчуга: ","Pearl width: ")+ClientSettings.pearlWidth());
-        setting(g,x,layoutY(top+421),tr("Цвет жемчуга","Pearl color"));
         g.drawString(font,tr("Размер интерфейса: ","Interface scale: ")+Math.round(ClientSettings.interfaceScale()*100)+"%",x,layoutY(top+451),TEXT,false);
         scaleButton(g,x+4,layoutY(top+468),"−");
         scaleButton(g,x+48,layoutY(top+468),"+");
@@ -266,6 +260,7 @@ public final class ModuleMenuScreen extends Screen {
             case "pulse_theme"->tr("Оформление","Appearance");
             case "pulse_fire"->tr("Огонь от первого лица","First-Person Fire");
             case "pulse_pearl"->tr("След жемчуга Края","Ender Pearl Trail");
+            case "xray"->"Xray";
             default->null;
         };
         if(integratedName!=null)return integratedName;
@@ -347,6 +342,7 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
             case "killaura"->"Атакует ближайших видимых игроков и любых живых мобов в радиусе 3,2 блока";
+            case "xray"->"Скрывает блоки вне настраиваемого списка. Нажми на стрелку, чтобы добавить или удалить блоки.";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
@@ -435,12 +431,6 @@ public final class ModuleMenuScreen extends Screen {
                 if(my>=layoutY(top+256)&&my<=layoutY(top+276)){ClientSettings.cycleAnimationSpeed();return true;}
                 if(my>=layoutY(top+275)&&my<=layoutY(top+295)){ClientSettings.cycleAnimationSmoothness();return true;}
                 if(my>=layoutY(top+294)&&my<=layoutY(top+314)){ClientSettings.cycleAnimationIntensity();return true;}
-                if(my>=layoutY(top+326)&&my<=layoutY(top+344)){ClientSettings.cycleTrailStyle();return true;}
-                if(my>=layoutY(top+345)&&my<=layoutY(top+363)){ClientSettings.cycleTrailWidth();return true;}
-                if(my>=layoutY(top+364)&&my<=layoutY(top+382)){ClientSettings.cycleTrailColor();return true;}
-                if(my>=layoutY(top+383)&&my<=layoutY(top+401)){ClientSettings.cyclePearlStyle();return true;}
-                if(my>=layoutY(top+402)&&my<=layoutY(top+420)){ClientSettings.cyclePearlWidth();return true;}
-                if(my>=layoutY(top+421)&&my<=layoutY(top+439)){ClientSettings.cyclePearlColor();return true;}
                 if(my>=layoutY(top+468)&&my<=layoutY(top+488)){
                     if(mx>=left+143&&mx<=left+185)ClientSettings.decreaseInterfaceScale();
                     else if(mx>=left+187&&mx<=left+229)ClientSettings.increaseInterfaceScale();
@@ -455,7 +445,7 @@ public final class ModuleMenuScreen extends Screen {
                 if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
-                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}
+                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}\n                        if(selected.getId().equals("xray")&&mx>=left+W-48){minecraft.setScreen(new XraySettingsScreen(this));return true;}
                         if(selected.getId().startsWith("pulse_")){pulseAnchorY=top+90+(index-scrollOffset)*31;pulseSettings.toggle(selected.getId());return true;}
                         selected.toggle();return true;}
                 }
