@@ -6,6 +6,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.util.Properties;
 
 public final class ClientSettings {
@@ -59,7 +61,9 @@ public final class ClientSettings {
             dotCrosshairColor=parseColor(VALUES.getProperty("dotCrosshairColor"),dotCrosshairColor);
             dotCrosshairGradient=Boolean.parseBoolean(VALUES.getProperty("dotCrosshairGradient","false"));
             dotCrosshairRainbowPulse=Boolean.parseBoolean(VALUES.getProperty("dotCrosshairRainbowPulse","false"));
-        } catch(IOException ignored) { }
+        } catch(IOException exception) {
+            System.err.println("[OVERSIGHT] Could not load settings: "+exception.getMessage());
+        }
     }
 
     public static void save() {
@@ -89,10 +93,20 @@ public final class ClientSettings {
         VALUES.setProperty("dotCrosshairColor",Integer.toUnsignedString(dotCrosshairColor));
         VALUES.setProperty("dotCrosshairGradient",Boolean.toString(dotCrosshairGradient));
         VALUES.setProperty("dotCrosshairRainbowPulse",Boolean.toString(dotCrosshairRainbowPulse));
+        Path temporary=FILE.resolveSibling(FILE.getFileName()+".tmp");
         try {
             Files.createDirectories(FILE.getParent());
-            try(OutputStream out=Files.newOutputStream(FILE)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
-        } catch(IOException ignored) { }
+            try(OutputStream out=Files.newOutputStream(temporary)){VALUES.store(out,"OVERSIGHT VISUALS settings");}
+            try {
+                Files.move(temporary,FILE,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+            } catch(AtomicMoveNotSupportedException ignored) {
+                Files.move(temporary,FILE,StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch(IOException exception) {
+            System.err.println("[OVERSIGHT] Could not save settings: "+exception.getMessage());
+        } finally {
+            try { Files.deleteIfExists(temporary); } catch(IOException ignored) { }
+        }
     }
 
     public static String language(){load();return language;}
