@@ -22,6 +22,7 @@ final class PulseInlineSettings {
     private String moduleId;
     private int scroll;
     private NumberSetting dragging;
+    private int currentWidth=244;
 
     boolean isOpen(String id) { return id.equals(moduleId); }
     void toggle(String id) {
@@ -52,6 +53,7 @@ final class PulseInlineSettings {
         return m==null?List.of():m.visibleSettings();
     }
     private int desiredHeight() { return Math.min(244, settings().size()*27+12); }
+    private int panelWidth(int x,int maxRight) { return Math.max(120,Math.min(244,maxRight-x)); }
     private int panelY(int y,int minTop,int maxBottom) {
         int h=Math.min(desiredHeight(),Math.max(1,maxBottom-minTop));
         int py=y;
@@ -62,10 +64,11 @@ final class PulseInlineSettings {
     int panelBottom(int y,int minTop,int maxBottom) { return panelY(y,minTop,maxBottom)+Math.min(desiredHeight(),Math.max(1,maxBottom-minTop)); }
     int panelHeight(int minTop,int maxBottom) { return Math.min(desiredHeight(),Math.max(1,maxBottom-minTop)); }
 
-    void render(GuiGraphics g, Font font, int x, int y, int minTop, int maxBottom, int mouseX, int mouseY) {
+    void render(GuiGraphics g, Font font, int x, int y, int minTop, int maxBottom, int maxRight, int mouseX, int mouseY) {
         Module m=module();
         if(m==null)return;
-        int w=244, rowH=27;
+        int w=panelWidth(x,maxRight), rowH=27;
+        currentWidth=w;
         int h=panelHeight(minTop,maxBottom);
         int py=panelY(y,minTop,maxBottom);
         g.fill(x,py,x+w,py+h,PANEL);
@@ -113,9 +116,10 @@ final class PulseInlineSettings {
         // All controls stay inside the compact settings card; no floating dropdowns.
     }
 
-    boolean click(double mx,double my,int x,int y,int minTop,int maxBottom) {
+    boolean click(double mx,double my,int x,int y,int minTop,int maxBottom,int maxRight) {
         if(moduleId==null)return false;
-        int w=244,h=panelHeight(minTop,maxBottom),py=panelY(y,minTop,maxBottom);
+        int w=panelWidth(x,maxRight),h=panelHeight(minTop,maxBottom),py=panelY(y,minTop,maxBottom);
+        currentWidth=w;
         int visible=Math.max(1,(h-34)/27);
         if(mx<x||mx>x+w||my<py+24||my>py+h)return false;
         if(my<py+27)return true;
@@ -149,7 +153,7 @@ final class PulseInlineSettings {
     }
     private void numberAt(double mx,int x) {
         if(dragging==null)return;
-        int sx=x+10,sw=244-76;
+        int sx=x+10,sw=currentWidth-76;
         float f=(float)Math.max(0,Math.min(1,(mx-sx)/sw));
         float value=dragging.min+f*(dragging.max-dragging.min);
         dragging.preview(dragging.integer?(float)Math.round(value):value);
