@@ -445,7 +445,8 @@ public final class ModuleMenuScreen extends Screen {
                 if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
-                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}\n                        if(selected.getId().equals("xray")&&mx>=left+W-48){minecraft.setScreen(new XraySettingsScreen(this));return true;}
+                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}
+                        if(selected.getId().equals("xray")&&mx>=left+W-48){minecraft.setScreen(new XraySettingsScreen(this));return true;}
                         if(selected.getId().startsWith("pulse_")){pulseAnchorY=top+90+(index-scrollOffset)*31;pulseSettings.toggle(selected.getId());return true;}
                         selected.toggle();return true;}
                 }
