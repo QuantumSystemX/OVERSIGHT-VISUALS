@@ -10,6 +10,7 @@ import dev.oversight.visuals.module.ModuleManager;
 import dev.oversight.visuals.utility.PulseFeatureController;
 import dev.oversight.visuals.render.HitboxRenderer;
 import dev.oversight.visuals.utility.UtilityFeatureController;
+import dev.oversight.visuals.utility.KillAuraController;
 import dev.oversight.visuals.utility.RenderFeatureController;
 import dev.oversight.visuals.utility.AnimationFeatureController;
 import dev.oversight.visuals.utility.PulseVisualPortRenderer;
@@ -34,6 +35,7 @@ public final class OversightVisualsClient implements ClientModInitializer {
         PulseFeatureHudRenderer.register();
         CosmeticRenderer.register();
         UtilityFeatureController.register();
+        KillAuraController.register();
         PulseFeatureController.register();
         HitboxRenderer.register();
         RenderFeatureController.register();
