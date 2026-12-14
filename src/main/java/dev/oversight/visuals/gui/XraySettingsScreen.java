@@ -47,7 +47,8 @@ public final class XraySettingsScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        // Avoid Screen's background blur: Minecraft 1.21.11 allows blur only once per frame.
+        graphics.fill(0, 0, width, height, 0xD0100E18);
         int panelWidth = Math.min(430, width - 32);
         int left = (width - panelWidth) / 2;
         int top = Math.max(20, (height - 360) / 2);
