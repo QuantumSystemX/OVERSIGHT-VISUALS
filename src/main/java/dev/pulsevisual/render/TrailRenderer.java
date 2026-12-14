@@ -64,15 +64,16 @@ public final class TrailRenderer {
                 if(c.mode.equals("Pulse")) alpha*=.65f+.35f*(float)Math.sin(now/4e8*c.pulseSpeed-s*.2);
                 int color=color(c,s/(float)Math.max(1,segments),now);
                 double dx=x-px,dz=z-pz,len=Math.sqrt(dx*dx+dz*dz);
-                if(len>.0001) {
-                    double nx=-dz/len,nz=dx/len;
-                    float taper=(float)Math.sin(Math.min(1,s/(float)Math.max(1,segments))*Math.PI*.5);
-                    float width=c.width*(c.mode.equals("Line")?.15f:1f)*(1-c.taper+c.taper*taper);
-                    // Feather the ribbon instead of drawing a wide, hard-edged slab.
-                    ribbon(quads,matrix,px,py,pz,x,y,z,nx,nz,width,color,alpha*.22f);
-                    ribbon(quads,matrix,px,py+.001,pz,x,y+.001,z,nx,nz,width*.64f,color,alpha*.5f);
-                    if(c.mode.equals("Glow")) ribbon(quads,matrix,px,py+.003,pz,x,y+.003,z,nx,nz,width*c.glowWidth,color,alpha*.16f*c.glowStrength);
-                }
+                // A vertical movement has no horizontal tangent; use a stable
+                // horizontal width axis so falling/jumping trails remain visible.
+                double nx=len>.0001?-dz/len:1.0;
+                double nz=len>.0001?dx/len:0.0;
+                float taper=(float)Math.sin(Math.min(1,s/(float)Math.max(1,segments))*Math.PI*.5);
+                float width=c.width*(c.mode.equals("Line")?.15f:1f)*(1-c.taper+c.taper*taper);
+                // Feather the ribbon instead of drawing a wide, hard-edged slab.
+                ribbon(quads,matrix,px,py,pz,x,y,z,nx,nz,width,color,alpha*.22f);
+                ribbon(quads,matrix,px,py+.001,pz,x,y+.001,z,nx,nz,width*.64f,color,alpha*.5f);
+                if(c.mode.equals("Glow")) ribbon(quads,matrix,px,py+.003,pz,x,y+.003,z,nx,nz,width*c.glowWidth,color,alpha*.16f*c.glowStrength);
             }
             px=x;py=y;pz=z;first=false;
         }
