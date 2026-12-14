@@ -154,7 +154,7 @@ public final class ModuleMenuScreen extends Screen {
             }
             g.disableScissor();
             if(dotSettingsOpen && category==Category.VISUALS)renderDotCrosshairSettings(g,x);
-            if(pulseSettings.isOpen())pulseSettings.render(g,font,x,pulseAnchorY+28,top+50,bottom-26,uiMouseX,uiMouseY);
+            if(pulseSettings.isOpen())pulseSettings.render(g,font,x,pulseAnchorY+28,top+50,bottom-26,right-8,uiMouseX,uiMouseY);
             if(list.isEmpty())g.drawString(font,tr("Модули не найдены","No modules found"),x,top+85,MUTED,false);
             else if(list.size()>rows){
                 int trackTop=listTop-2,trackBottom=bottom-30,trackHeight=trackBottom-trackTop;
@@ -407,7 +407,7 @@ public final class ModuleMenuScreen extends Screen {
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
         if(e.button()==0 && !settings && pulseSettings.isOpen()) {
-            if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+50,top+H-26))return true;
+            if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+50,top+H-26,left+W-8))return true;
             pulseSettings.close();
         }
         if(e.button()==0 && !settings && dotSettingsOpen && category==Category.VISUALS) {
