@@ -44,8 +44,19 @@ public final class ModuleMenuScreen extends Screen {
         addRenderableWidget(search);
     }
 
-    private void clamp(){float s=ClientSettings.interfaceScale();W=Math.max(360,Math.min(W,Math.max(360,(int)Math.floor(width/s))));H=Math.max(420,Math.min(H,Math.max(420,(int)Math.floor(height/s))));left=Math.max(0,Math.min(left,Math.max(0,width-Math.round(W*s))));top=Math.max(0,Math.min(top,Math.max(0,height-Math.round(H*s))));}
-    private int layoutY(int base){double factor=Math.min(1.0,Math.max(0.82,(H-50)/450.0));return top+(int)Math.round((base-top)*factor);}
+    private void clamp(){
+        float s=ClientSettings.interfaceScale();
+        int maxW=Math.max(1,(int)Math.floor(width/s)),maxH=Math.max(1,(int)Math.floor(height/s));
+        int minW=Math.min(360,maxW),minH=Math.min(300,maxH);
+        W=Math.max(minW,Math.min(W,maxW));
+        H=Math.max(minH,Math.min(H,maxH));
+        left=Math.max(0,Math.min(left,Math.max(0,width-Math.round(W*s))));
+        top=Math.max(0,Math.min(top,Math.max(0,height-Math.round(H*s))));
+    }
+    private int layoutY(int base){
+        double factor=Math.min(1.0,Math.max(0.48,(H-35)/488.0));
+        return top+(int)Math.round((base-top)*factor);
+    }
     private double toUiX(double x){return left+(x-left)/ClientSettings.interfaceScale();}
     private double toUiY(double y){return top+(y-top)/ClientSettings.interfaceScale();}
     private int screenX(int x){return Math.round(left+(x-left)*ClientSettings.interfaceScale());}
@@ -456,7 +467,16 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(resizing&&event.button()==0){W=Math.max(360,(int)Math.round(toUiX(event.x())-left));H=Math.max(420,(int)Math.round(toUiY(event.y())-top));clamp();if(search!=null){float s=ClientSettings.interfaceScale();search.setWidth(Math.max(40,Math.round((W-151)*s)));}return true;}
+        if(resizing&&event.button()==0){
+            float s=ClientSettings.interfaceScale();
+            int minW=Math.min(360,Math.max(1,(int)Math.floor(width/s)));
+            int minH=Math.min(300,Math.max(1,(int)Math.floor(height/s)));
+            W=Math.max(minW,(int)Math.round(toUiX(event.x())-left));
+            H=Math.max(minH,(int)Math.round(toUiY(event.y())-top));
+            clamp();
+            if(search!=null)search.setWidth(Math.max(40,Math.round((W-151)*s)));
+            return true;
+        }
         if(pulseSettings.drag(toUiX(event.x()),left+139))return true;
         if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
             if(search!=null){float s=ClientSettings.interfaceScale();search.setX(left+Math.round(139*s));search.setY(top+Math.round(51*s));search.setWidth(Math.max(40,Math.round((W-151)*s)));}
