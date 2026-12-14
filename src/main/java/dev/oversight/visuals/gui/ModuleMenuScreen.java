@@ -321,7 +321,7 @@ public final class ModuleMenuScreen extends Screen {
 
     @Override public boolean mouseScrolled(double mouseX,double mouseY,double horizontalAmount,double verticalAmount){
         mouseX=toUiX(mouseX);mouseY=toUiY(mouseY);
-        if(!settings&&pulseSettings.isOpen()&&mouseX>=left+139&&mouseX<=left+W-8&&mouseY>=pulseSettings.panelTop(pulseAnchorY+28,top+50,top+H-26)&&mouseY<=pulseSettings.panelBottom(pulseAnchorY+28,top+50,top+H-26)){pulseSettings.scroll(verticalAmount);return true;}
+        if(!settings&&pulseSettings.isOpen()&&mouseX>=left+139&&mouseX<=left+W-8&&mouseY>=pulseSettings.panelTop(pulseAnchorY+28,top+50,top+H-26)&&mouseY<=pulseSettings.panelBottom(pulseAnchorY+28,top+50,top+H-26)){pulseSettings.scroll(verticalAmount,top+50,top+H-26);return true;}
         if(!settings&&mouseX>=left+132&&mouseX<=left+W&&mouseY>=top+85&&mouseY<=top+H-26){
             List<Module> list=visibleModules();
             int max=Math.max(0,list.size()-visibleRows());
