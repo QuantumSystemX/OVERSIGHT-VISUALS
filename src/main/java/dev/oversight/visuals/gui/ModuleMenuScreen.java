@@ -367,6 +367,8 @@ public final class ModuleMenuScreen extends Screen {
         return super.mouseScrolled(mouseX,mouseY,horizontalAmount,verticalAmount);
     }
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean doubleClick){
+        double resizeMx=toUiX(e.x()),resizeMy=toUiY(e.y());
+        if(e.button()==0&&resizeMx>=left+W-18&&resizeMx<=left+W&&resizeMy>=top+H-18&&resizeMy<=top+H){resizing=true;return true;}
         // Handle scale controls in raw screen coordinates. This avoids mismatches
         // between transformed drawing coordinates and Minecraft GUI mouse coordinates.
         if(e.button()==0 && settings){
@@ -387,7 +389,6 @@ public final class ModuleMenuScreen extends Screen {
             }
         }
         double mx=toUiX(e.x()),my=toUiY(e.y());
-        if(e.button()==0&&mx>=left+W-18&&mx<=left+W&&my>=top+H-18&&my<=top+H){resizing=true;return true;}
         if(e.button()==0 && !settings && pulseSettings.isOpen()) {
             if(pulseSettings.click(mx,my,left+139,pulseAnchorY+28,top+50,top+H-26))return true;
             pulseSettings.close();
