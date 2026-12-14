@@ -47,6 +47,7 @@ public final class SantaHatLayer extends RenderLayer<AvatarRenderState, PlayerMo
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector queue, int light,
                        AvatarRenderState state, float limbAngle, float limbDistance) {
+        if (state.isInvisible) return;
         boolean santaEnabled = state.showHat && isEnabled("santa_hat");
         boolean crownEnabled = isEnabled("golden_crown");
         if (!santaEnabled && !crownEnabled) {
