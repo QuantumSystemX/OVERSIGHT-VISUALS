@@ -126,14 +126,22 @@ public final class AnimationFeatureController {
 
     private static Vec3 dronePosition(DeathSequence sequence) {
         double progress = Math.min(1.0, sequence.age / 33.0);
+        double eased = progress * progress * (3.0 - 2.0 * progress);
         Vec3 start = new Vec3(sequence.x + 8.0, sequence.y + 5.5, sequence.z + 8.0);
         Vec3 end = new Vec3(sequence.x, sequence.y + 0.9, sequence.z);
-        return start.lerp(end, progress);
+        Vec3 base = start.lerp(end, eased);
+        // A shallow curved approach makes the aircraft visibly bank toward the target.
+        return base.add(Math.sin(progress * Math.PI) * 0.42, Math.sin(progress * Math.PI) * 0.28, 0.0);
     }
 
     private static Vec3 droneForward(DeathSequence sequence) {
+        double progress = Math.min(1.0, sequence.age / 33.0);
+        Vec3 start = new Vec3(sequence.x + 8.0, sequence.y + 5.5, sequence.z + 8.0);
         Vec3 end = new Vec3(sequence.x, sequence.y + 0.9, sequence.z);
-        return end.subtract(new Vec3(sequence.x + 8.0, sequence.y + 5.5, sequence.z + 8.0)).normalize();
+        Vec3 tangent = end.subtract(start).add(
+                Math.cos(progress * Math.PI) * 0.42 * Math.PI,
+                Math.cos(progress * Math.PI) * 0.28 * Math.PI, 0.0);
+        return tangent.normalize();
     }
 
     private static void emitDroneExhaust(Minecraft client, DeathSequence sequence) {
@@ -164,20 +172,20 @@ public final class AnimationFeatureController {
         context.commandQueue().submitCustomGeometry(matrices, RenderTypes.debugFilledBox(), (pose, consumer) -> {
             for (DeathSequence sequence : DEATHS.values()) {
                 if (!sequence.shahed || sequence.age > 32) continue;
-                drawShahed136(pose, consumer, null, dronePosition(sequence), droneForward(sequence));
+                drawShahed136(pose, consumer, null, dronePosition(sequence), droneForward(sequence), sequence.age);
             }
         });
         context.commandQueue().submitCustomGeometry(matrices, RenderTypes.lines(), (pose, consumer) -> {
             for (DeathSequence sequence : DEATHS.values()) {
                 if (!sequence.shahed || sequence.age > 32) continue;
-                drawShahed136(pose, null, consumer, dronePosition(sequence), droneForward(sequence));
+                drawShahed136(pose, null, consumer, dronePosition(sequence), droneForward(sequence), sequence.age);
             }
         });
         matrices.popPose();
     }
 
     private static void drawShahed136(PoseStack.Pose pose, VertexConsumer fill, VertexConsumer outline,
-                                      Vec3 center, Vec3 forward) {
+                                      Vec3 center, Vec3 forward, int age) {
         Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
         Vec3 side = forward.cross(worldUp);
         if (side.lengthSqr() < 1.0E-5) side = new Vec3(1.0, 0.0, 0.0);
@@ -186,21 +194,21 @@ public final class AnimationFeatureController {
 
         Vec3 nose = modelPoint(center, forward, side, up, 1.05, 0.0, 0.0);
         Vec3 tail = modelPoint(center, forward, side, up, -0.95, 0.0, 0.0);
-        Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.30);
-        Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.30);
+        Vec3 leftTip = modelPoint(center, forward, side, up, -0.28, -1.35, 0.48);
+        Vec3 rightTip = modelPoint(center, forward, side, up, -0.28, 1.35, 0.48);
         Vec3 leftRear = modelPoint(center, forward, side, up, -0.82, -0.58, 0.015);
         Vec3 rightRear = modelPoint(center, forward, side, up, -0.82, 0.58, 0.015);
 
         if (fill != null) {
             Vec3 wingNoseTop = modelPoint(center, forward, side, up, 1.05, 0.0, 0.045);
-            Vec3 leftTipTop = modelPoint(center, forward, side, up, -0.28, -1.35, 0.30);
-            Vec3 rightTipTop = modelPoint(center, forward, side, up, -0.28, 1.35, 0.30);
+            Vec3 leftTipTop = modelPoint(center, forward, side, up, -0.28, -1.35, 0.48);
+            Vec3 rightTipTop = modelPoint(center, forward, side, up, -0.28, 1.35, 0.48);
             Vec3 leftRearTop = modelPoint(center, forward, side, up, -0.82, -0.58, 0.045);
             Vec3 rightRearTop = modelPoint(center, forward, side, up, -0.82, 0.58, 0.045);
             Vec3 tailTop = modelPoint(center, forward, side, up, -0.95, 0.0, 0.045);
             Vec3 wingNoseBottom = modelPoint(center, forward, side, up, 1.05, 0.0, -0.025);
-            Vec3 leftTipBottom = modelPoint(center, forward, side, up, -0.28, -1.35, 0.23);
-            Vec3 rightTipBottom = modelPoint(center, forward, side, up, -0.28, 1.35, 0.23);
+            Vec3 leftTipBottom = modelPoint(center, forward, side, up, -0.28, -1.35, 0.41);
+            Vec3 rightTipBottom = modelPoint(center, forward, side, up, -0.28, 1.35, 0.41);
             Vec3 leftRearBottom = modelPoint(center, forward, side, up, -0.82, -0.58, -0.025);
             Vec3 rightRearBottom = modelPoint(center, forward, side, up, -0.82, 0.58, -0.025);
             Vec3 tailBottom = modelPoint(center, forward, side, up, -0.95, 0.0, -0.025);
@@ -250,10 +258,13 @@ public final class AnimationFeatureController {
                     modelPoint(center, forward, side, up, -0.76, 0.025, 0.55), 12, 13, 16);
 
             // Two solid propeller blades at the rear.
-            Vec3 propA = modelPoint(center, forward, side, up, -1.08, -0.28, -0.025);
-            Vec3 propB = modelPoint(center, forward, side, up, -1.08, 0.28, 0.025);
-            Vec3 propC = modelPoint(center, forward, side, up, -1.08, -0.025, -0.28);
-            Vec3 propD = modelPoint(center, forward, side, up, -1.08, 0.025, 0.28);
+            double propellerAngle = age * 0.82;
+            double bladeSide = Math.cos(propellerAngle) * 0.30;
+            double bladeUp = Math.sin(propellerAngle) * 0.30;
+            Vec3 propA = modelPoint(center, forward, side, up, -1.08, -bladeSide, -bladeUp);
+            Vec3 propB = modelPoint(center, forward, side, up, -1.08, bladeSide, bladeUp);
+            Vec3 propC = modelPoint(center, forward, side, up, -1.08, -bladeSide * 0.13, -bladeUp * 0.13);
+            Vec3 propD = modelPoint(center, forward, side, up, -1.08, bladeSide * 0.13, bladeUp * 0.13);
             droneQuad(pose, fill, propA, propC, propD, propB, 35, 37, 40);
 
             // Faceted nose section and tapered front fairing.
@@ -303,8 +314,11 @@ public final class AnimationFeatureController {
             droneLine(pose, outline, leftRear, tail, 59, 62, 67);
             droneLine(pose, outline, rightRear, tail, 59, 62, 67);
             droneLine(pose, outline, nose, tail, 82, 85, 90);
-            Vec3 propLeft = modelPoint(center, forward, side, up, -1.08, -0.28, 0.0);
-            Vec3 propRight = modelPoint(center, forward, side, up, -1.08, 0.28, 0.0);
+            double propellerAngle = age * 0.82;
+            Vec3 propLeft = modelPoint(center, forward, side, up, -1.08,
+                    -Math.cos(propellerAngle) * 0.30, -Math.sin(propellerAngle) * 0.30);
+            Vec3 propRight = modelPoint(center, forward, side, up, -1.08,
+                    Math.cos(propellerAngle) * 0.30, Math.sin(propellerAngle) * 0.30);
             droneLine(pose, outline, propLeft, propRight, 94, 97, 102);
             Vec3 noseTip = modelPoint(center, forward, side, up, 1.19, 0.0, 0.0);
             Vec3 noseRingTop = modelPoint(center, forward, side, up, 0.78, 0.0, 0.105);
@@ -338,7 +352,7 @@ public final class AnimationFeatureController {
     private static Vec3 modelPoint(Vec3 center, Vec3 forward, Vec3 side, Vec3 up,
                                    double longitudinal, double lateral, double vertical) {
         // Uniformly reduce the entire model while keeping its proportions.
-        double scale = 1.05;
+        double scale = 0.82;
         return center.add(forward.scale(longitudinal * scale))
                 .add(side.scale(lateral * scale))
                 .add(up.scale(vertical * scale));
