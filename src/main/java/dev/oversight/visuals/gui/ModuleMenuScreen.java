@@ -1,6 +1,7 @@
 package dev.oversight.visuals.gui;
 
 import dev.oversight.visuals.ClientSettings;
+import dev.oversight.visuals.OversightVisualsClient;
 import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
@@ -158,7 +159,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.7v7",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v"+net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(OversightVisualsClient.MOD_ID).map(c->c.getMetadata().getVersion().getFriendlyString()).orElse("unknown"),right-60,bottom-17,MUTED,false);
         int grip=ClientSettings.panelAccent();
         for(int i=0;i<3;i++)g.fill(right-5-i*4,bottom-3,right-3-i*4,bottom-5,grip);
         g.disableScissor();
