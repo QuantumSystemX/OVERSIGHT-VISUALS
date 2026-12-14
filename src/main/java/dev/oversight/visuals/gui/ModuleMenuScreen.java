@@ -18,7 +18,9 @@ public final class ModuleMenuScreen extends Screen {
     private static final int W=400,H=500,SIDE=124,ACCENT=0xFF9B5CFF,TEXT=0xFFF2EEFA,MUTED=0xFFAAA4B8;
     private final ModuleManager manager;
     private Category category=Category.VISUALS;
-    private boolean settings,dragging,dotSettingsOpen;\n    private final PulseInlineSettings pulseSettings=new PulseInlineSettings();\n    private int pulseAnchorY;
+    private boolean settings,dragging,dotSettingsOpen;
+    private final PulseInlineSettings pulseSettings=new PulseInlineSettings();
+    private int pulseAnchorY;
     private int scrollOffset;
     private int left,top;
     private double offsetX,offsetY;
@@ -124,7 +126,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.1v1",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.1v2",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -431,17 +433,20 @@ public final class ModuleMenuScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event,double dx,double dy){
-        if(pulseSettings.drag(toUiX(event.x()),left+139))return true;\n        if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
+        if(pulseSettings.drag(toUiX(event.x()),left+139))return true;
+        if(dragging&&event.button()==0){left=(int)Math.round(toUiX(event.x())-offsetX);top=(int)Math.round(toUiY(event.y())-offsetY);clamp();
             if(search!=null){float s=ClientSettings.interfaceScale();search.setX(left+Math.round(139*s));search.setY(top+Math.round(51*s));search.setWidth(Math.max(40,Math.round((W-151)*s)));}
             return true;}
         return super.mouseDragged(event,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent event){
-        if(event.button()==0&&pulseSettings.release())return true;\n        if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
+        if(event.button()==0&&pulseSettings.release())return true;
+        if(event.button()==0&&dragging){dragging=false;ClientSettings.setPanelPosition(left,top);return true;}
         return super.mouseReleased(event);
     }
     @Override public boolean keyPressed(KeyEvent event){
-        int keyCode=event.key();\n        if(keyCode==GLFW.GLFW_KEY_ESCAPE&&pulseSettings.isOpen()){pulseSettings.close();return true;}
+        int keyCode=event.key();
+        if(keyCode==GLFW.GLFW_KEY_ESCAPE&&pulseSettings.isOpen()){pulseSettings.close();return true;}
         // Direct keyboard controls: - decreases, + (Shift+=) increases.
         if(keyCode==GLFW.GLFW_KEY_MINUS||keyCode==GLFW.GLFW_KEY_KP_SUBTRACT){
             ClientSettings.decreaseInterfaceScale();clamp();return true;
