@@ -141,7 +141,15 @@ public final class ModuleManager {
         register(new Module("jump_circles", "Jump Circles", "Creates a particle ring when the player jumps.", Category.COSMETIC) { });
         register(new Module("nimbus", "Nimbus", "Creates a decorative particle halo above the player.", Category.COSMETIC) { });
 
-        register(new Module("pulse_suite", "PulseVisual Settings", "Opens the complete PulseVisual feature settings.", Category.UTILITY) { });
+        register(new Module("pulse_general", "Pulse · General", "Hit particles, flash and weapon aura settings.", Category.UTILITY) { });
+        register(new Module("pulse_view_model", "Pulse · View Model", "Hand position, rotation, scale and presets.", Category.UTILITY) { });
+        register(new Module("pulse_swing", "Pulse · Swing", "Custom item swing animation settings.", Category.UTILITY) { });
+        register(new Module("pulse_player", "Pulse · Player / China Hat", "China Hat appearance and animation settings.", Category.UTILITY) { });
+        register(new Module("pulse_trails", "Pulse · Trails", "Player trail modes, colors and motion settings.", Category.UTILITY) { });
+        register(new Module("pulse_hud", "Pulse · HUD", "Crosshair and HUD appearance settings.", Category.UTILITY) { });
+        register(new Module("pulse_theme", "Pulse · Theme", "Menu theme, palette and typography settings.", Category.UTILITY) { });
+        register(new Module("pulse_fire", "Pulse · Fire", "First-person fire overlay settings.", Category.UTILITY) { });
+        register(new Module("pulse_pearl", "Pulse · Pearl Tracer", "Ender pearl trail appearance settings.", Category.UTILITY) { });
         register(new Module("auto_sprint", "Auto Sprint", "Automatically sprints while moving forward when vanilla conditions allow.", Category.UTILITY) { });
         register(new Module("auto_tool", "Auto Tool", "Selects the strongest hotbar tool for the block you are mining.", Category.UTILITY) { });
         register(new Module("auto_jump", "Auto Jump", "Automatically jumps while moving forward and grounded.", Category.UTILITY) { });
