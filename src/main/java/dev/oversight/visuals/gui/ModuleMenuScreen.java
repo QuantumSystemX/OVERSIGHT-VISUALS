@@ -126,7 +126,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.3",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.4",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -229,10 +229,8 @@ public final class ModuleMenuScreen extends Screen {
         if(!ClientSettings.russian())return m.getName();
         return switch(m.getId()){
             case "watermark"->"Название клиента";
-            case "custom_crosshair"->"Свой прицел";
             case "dot_crosshair"->"Точечный прицел";
             case "hit_color"->"Подсветка при ударе";
-            case "hit_particles"->"Частицы при ударе";
             case "fps_counter"->"Счётчик кадров";
             case "coordinates"->"Координаты";
             case "armor_hud"->"Индикатор брони";
@@ -257,7 +255,6 @@ public final class ModuleMenuScreen extends Screen {
             case "reduced_weather"->"Уменьшение погоды";
             case "no_entity_shadows"->"Отключение теней";
             case "hitbox_highlight"->"Подсветка границ существа";
-            case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
             case "auto_sprint"->"Автоматический бег";
             case "auto_tool"->"Автовыбор инструмента";
@@ -270,8 +267,6 @@ public final class ModuleMenuScreen extends Screen {
             case "santa_hat"->"Новогодняя шапка";
             case "oversight_cape"->"Плащ OVERSIGHT";
             case "golden_crown"->"Золотая корона";
-            case "player_trails"->"След из частиц";
-            case "china_hat"->"Декоративная шляпа";
             case "server_info"->"Сведения о сервере";
             default->m.getName();
         };
@@ -280,10 +275,8 @@ public final class ModuleMenuScreen extends Screen {
         if(!ClientSettings.russian())return m.getDescription();
         return switch(m.getId()){
             case "watermark"->"Показывает название клиента на экране";
-            case "custom_crosshair"->"Заменяет стандартный прицел фиолетовым";
             case "dot_crosshair"->"Показывает точку в центре экрана";
             case "hit_color"->"Ненадолго подсвечивает цель после удара";
-            case "hit_particles"->"Создаёт частицы вокруг атакованной цели";
             case "fps_counter"->"Показывает количество кадров в секунду";
             case "coordinates"->"Показывает координаты игрока X, Y и Z";
             case "armor_hud"->"Показывает броню и её прочность";
@@ -308,7 +301,6 @@ public final class ModuleMenuScreen extends Screen {
             case "reduced_weather"->"Уменьшает область отображения погоды";
             case "no_entity_shadows"->"Отключает тени существ";
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
-            case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
@@ -321,8 +313,6 @@ public final class ModuleMenuScreen extends Screen {
             case "santa_hat"->"Добавляет новогоднюю шапку моделям игроков";
             case "oversight_cape"->"Добавляет фирменный фиолетовый плащ";
             case "golden_crown"->"Добавляет золотую корону моделям игроков";
-            case "player_trails"->"Оставляет за игроком след из частиц";
-            case "china_hat"->"Создаёт кольцо частиц над головой";
             case "server_info"->"Показывает название и адрес сервера";
             default->m.getDescription();
         };
