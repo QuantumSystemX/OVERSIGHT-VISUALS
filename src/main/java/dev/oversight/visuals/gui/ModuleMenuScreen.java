@@ -4,6 +4,8 @@ import dev.oversight.visuals.ClientSettings;
 import dev.oversight.visuals.module.Category;
 import dev.oversight.visuals.module.Module;
 import dev.oversight.visuals.module.ModuleManager;
+import dev.pulsevisual.gui.SettingsScreen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -121,7 +123,7 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.6.1v1",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.0",right-60,bottom-17,MUTED,false);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
@@ -241,6 +243,7 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсветка границ существа";
             case "pearl_tracer"->"Трассер жемчуга";
             case "fps_boost"->"Ускорение игры";
+            case "pulse_suite"->"Настройки PulseVisual";
             case "auto_sprint"->"Автоматический бег";
             case "auto_tool"->"Автовыбор инструмента";
             case "auto_jump"->"Автопрыжок";
@@ -292,6 +295,7 @@ public final class ModuleMenuScreen extends Screen {
             case "hitbox_highlight"->"Подсвечивает существо под прицелом";
             case "pearl_tracer"->"Показывает след за вашими брошенными жемчужинами Края";
             case "fps_boost"->"Снижает нагрузку: меньше частиц, без облаков и теней";
+            case "pulse_suite"->"Полный набор настроек эффектов, рук, анимаций, HUD и темы";
             case "auto_sprint"->"Автоматически бежит при движении вперёд";
             case "auto_tool"->"Автоматически выбирает лучший инструмент из хотбара при добыче блока";
             case "auto_jump"->"Автоматически прыгает при движении вперёд";
@@ -395,7 +399,7 @@ public final class ModuleMenuScreen extends Screen {
                 if(mx>=left+132&&mx<=left+W-10&&my>=top+85&&my<=top+H-26){
                     int row=(int)((my-(top+90))/31);
                     int index=scrollOffset+row;
-                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}selected.toggle();return true;}
+                    if(row>=0&&row<rows&&index<list.size()){Module selected=list.get(index);if(selected.getId().equals("dot_crosshair")&&mx>=left+W-48){dotSettingsOpen=!dotSettingsOpen;return true;}if(selected.getId().equals("pulse_suite")){Minecraft.getInstance().setScreen(new SettingsScreen(this));return true;}selected.toggle();return true;}
                 }
             }
         }
