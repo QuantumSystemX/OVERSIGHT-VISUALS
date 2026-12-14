@@ -118,6 +118,7 @@ final class PulseInlineSettings {
         int w=244,h=panelHeight(minTop,maxBottom),py=panelY(y,minTop,maxBottom);
         int visible=Math.max(1,(h-34)/27);
         if(mx<x||mx>x+w||my<py+24||my>py+h)return false;
+        if(my<py+27)return true;
         int index=scroll+(int)((my-(py+27))/27);
         if(index<0||index>=settings().size())return true;
         Setting<?> s=settings().get(index);
@@ -137,8 +138,9 @@ final class PulseInlineSettings {
         else if(s instanceof ActionSetting action)action.run();
         else if(s instanceof NumberSetting n) {
             int sx=x+10,sw=w-76;
-            if(mx<sx) n.set(n.get()-(n.integer?1:(n.max-n.min>5?0.1f:0.01f)));
-            else if(mx>sx+sw)n.set(n.get()+(n.integer?1:(n.max-n.min>5?0.1f:0.01f)));
+            float step=n.integer?1:(n.max-n.min>5?0.1f:0.01f);
+            if(mx<sx) n.set(n.get()-step);
+            else if(mx>sx+sw)n.set(n.get()+step);
             else {dragging=n;numberAt(mx,x);}
         }
         return true;
@@ -147,7 +149,8 @@ final class PulseInlineSettings {
         if(dragging==null)return;
         int sx=x+10,sw=244-76;
         float f=(float)Math.max(0,Math.min(1,(mx-sx)/sw));
-        dragging.fraction(f);
+        float value=dragging.min+f*(dragging.max-dragging.min);
+        dragging.preview(dragging.integer?(float)Math.round(value):value);
     }
     boolean drag(double mx,int x) { if(dragging==null)return false;numberAt(mx,x);return true; }
     boolean release() { if(dragging==null)return false;dragging=null;ConfigManager.save();return true; }
