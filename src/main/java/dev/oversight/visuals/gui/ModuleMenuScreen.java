@@ -136,7 +136,7 @@ public final class ModuleMenuScreen extends Screen {
                 g.drawString(font,moduleName(m),x,y+1,TEXT,false);
                 if(m.getId().startsWith("pulse_"))g.drawString(font,tr("НАСТРОЙКИ","SETTINGS"),right-70,y+1,ACCENT,false);
                 else g.drawString(font,m.isEnabled()?tr("ВКЛ","ON"):tr("ВЫКЛ","OFF"),right-49,y+1,m.isEnabled()?ACCENT:MUTED,false);
-                g.drawString(font,moduleDescription(m),x,y+13,MUTED,false);
+                g.drawString(font,fitDescription(moduleDescription(m),Math.max(0,right-22-x)),x,y+13,MUTED,false);
                 if(m.getId().equals("dot_crosshair"))g.drawString(font,dotSettingsOpen?"▼":"▾",right-34,y+5,ACCENT,false);
                 if(m.getId().startsWith("pulse_"))g.drawString(font,pulseSettings.isOpen(m.getId())?"▼":"▾",right-34,y+5,ACCENT,false);
             }
@@ -158,12 +158,21 @@ public final class ModuleMenuScreen extends Screen {
         search.setY(top+Math.round(51*uiScale));
         search.setWidth(Math.max(40,Math.round((W-151)*uiScale)));
         g.drawString(font,"RIGHT SHIFT · "+tr("ЗАКРЫТЬ","CLOSE"),left+13,bottom-17,MUTED,false);
-        g.drawString(font,"v0.7.7",right-60,bottom-17,MUTED,false);
+        g.drawString(font,"v0.7.7v1",right-60,bottom-17,MUTED,false);
         int grip=ClientSettings.panelAccent();
         for(int i=0;i<3;i++)g.fill(right-5-i*4,bottom-3,right-3-i*4,bottom-5,grip);
         g.disableScissor();
         g.pose().popMatrix();
         if(search.visible)search.render(g,mx,my,delta);
+    }
+
+    private String fitDescription(String value,int maxWidth){
+        if(maxWidth<=0)return "";
+        if(font.width(value)<=maxWidth)return value;
+        String suffix="…";
+        int end=value.length();
+        while(end>0&&font.width(value.substring(0,end)+suffix)>maxWidth)end--;
+        return end==0?"":value.substring(0,end).stripTrailing()+suffix;
     }
 
     private void drawRoundedPanel(GuiGraphics g,int x,int y,int w,int h,int color,int radius){
