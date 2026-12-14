@@ -112,8 +112,6 @@ public final class HudFeatureRenderer {
         int y = 8;
 
         if (enabled("watermark")) {
-            int watermarkColor = enabled("pulse_watermark") ? pulseColor() : ACCENT;
-            graphics.drawString(client.font, "OVERSIGHT", 8, y, watermarkColor, false);
             y += client.font.lineHeight + 3;
         }
 
