@@ -119,7 +119,9 @@ final class PulseInlineSettings {
         int visible=Math.max(1,(h-34)/27);
         if(mx<x||mx>x+w||my<py+24||my>py+h)return false;
         if(my<py+27)return true;
-        int index=scroll+(int)((my-(py+27))/27);
+        int rowOffset=(int)(my-(py+27));
+        if(rowOffset%27>=23)return true;
+        int index=scroll+rowOffset/27;
         if(index<0||index>=settings().size())return true;
         Setting<?> s=settings().get(index);
         int ry=py+27+(index-scroll)*27;
