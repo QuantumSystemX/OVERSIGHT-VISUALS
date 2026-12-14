@@ -19,9 +19,7 @@ public abstract class BlockStateXrayMixin {
     }
 
     @Inject(method = "isSolidRender", at = @At("HEAD"), cancellable = true)
-    private void oversight$allowOreFaces(net.minecraft.world.level.BlockGetter level,
-                                         net.minecraft.core.BlockPos pos,
-                                         CallbackInfoReturnable<Boolean> cir) {
+    private void oversight$allowOreFaces(CallbackInfoReturnable<Boolean> cir) {
         if (XrayController.shouldHide((BlockState) (Object) this)) {
             cir.setReturnValue(false);
         }
